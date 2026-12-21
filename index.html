@@ -1,5 +1,5 @@
-<!doctype html><html lang="zh-Hans"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100f13"><meta name="description" content="九点面试，午夜夺回署名。六幕漫画剧情、八种结局和无尽连战。"><title>逆袭人生 · 午夜截稿</title><style>*{margin:0;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{background:#100f13;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;cursor:pointer;outline:none}</style></head><body><canvas aria-label="逆袭人生 · 午夜截稿，点击物品收集，选择或拖动道具使用"></canvas><script>const nineFiles={"alarm.mp3":"assets/fff54be7d4-alarm.mp3","bedroom.jpg":"assets/69da9dfcfc-bedroom.jpg","cast.webp":"assets/b51b162e8d-cast.webp","close.jpg":"assets/e3a83ed402-close.jpg","combine.mp3":"assets/5d562d0ddf-combine.mp3","cover.webp":"assets/a4d43ec25c-cover.webp","cut.mp3":"assets/f6e6f10fe5-cut.mp3","ending.jpg":"assets/ae14947a52-ending.jpg","fail.mp3":"assets/88d15267e8-fail.mp3","final.webp":"assets/8f3f37f4f6-final.webp","find.mp3":"assets/a68544b646-find.mp3","girl.webp":"assets/62227e49fe-girl.webp","impact.mp3":"assets/dd89d9c0d7-impact.mp3","magic.mp3":"assets/dd96b8827b-magic.mp3","music.mp3":"assets/8a666a6c0e-music.mp3","night.mp3":"assets/5f19a14b0a-night.mp3","night.webp":"assets/ef730b38d6-night.webp","phone.mp3":"assets/7b08afaca6-phone.mp3","place.jpg":"assets/246800e552-place.jpg","props.webp":"assets/280ab8eda5-props.webp","stamp.mp3":"assets/92948743aa-stamp.mp3","step.mp3":"assets/c239ee242a-step.mp3","strips.webp":"assets/1811b6cea4-strips.webp","swipe.mp3":"assets/8115c09ea0-swipe.mp3","tap.mp3":"assets/fddf935e31-tap.mp3","tick.mp3":"assets/557e065a0d-tick.mp3","train.mp3":"assets/167fd805d0-train.mp3","water.mp3":"assets/e752e33cf1-water.mp3","win.mp3":"assets/d4d7bfac9b-win.mp3","zip.mp3":"assets/f1e3e6a5ee-zip.mp3"};
-// 逆袭人生 · 九点面试  |  standalone game + TikTok Canvas
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100f13"><meta name="description" content="Ace a 9 AM interview. Reclaim your art by midnight. Six acts, eight endings and an endless puzzle run."><title>Before Nine · Midnight Deadline</title><style>*{margin:0;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{background:#100f13;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;cursor:pointer;outline:none}</style></head><body><canvas aria-label="Before Nine. Tap to collect. Drag to combine or use items."></canvas><script>const nineFiles={"alarm.mp3":"assets/fff54be7d4-alarm.mp3","bedroom.jpg":"assets/69da9dfcfc-bedroom.jpg","cast.webp":"assets/b51b162e8d-cast.webp","close.jpg":"assets/e3a83ed402-close.jpg","combine.mp3":"assets/5d562d0ddf-combine.mp3","cover.webp":"assets/a4d43ec25c-cover.webp","cut.mp3":"assets/f6e6f10fe5-cut.mp3","ending.jpg":"assets/ae14947a52-ending.jpg","fail.mp3":"assets/88d15267e8-fail.mp3","final.webp":"assets/8f3f37f4f6-final.webp","find.mp3":"assets/a68544b646-find.mp3","girl.webp":"assets/62227e49fe-girl.webp","impact.mp3":"assets/dd89d9c0d7-impact.mp3","magic.mp3":"assets/dd96b8827b-magic.mp3","music.mp3":"assets/8a666a6c0e-music.mp3","night.mp3":"assets/5f19a14b0a-night.mp3","night.webp":"assets/ef730b38d6-night.webp","phone.mp3":"assets/7b08afaca6-phone.mp3","place.jpg":"assets/246800e552-place.jpg","props.webp":"assets/280ab8eda5-props.webp","stamp.mp3":"assets/92948743aa-stamp.mp3","step.mp3":"assets/c239ee242a-step.mp3","strips.webp":"assets/1811b6cea4-strips.webp","swipe.mp3":"assets/8115c09ea0-swipe.mp3","tap.mp3":"assets/fddf935e31-tap.mp3","tick.mp3":"assets/557e065a0d-tick.mp3","train.mp3":"assets/167fd805d0-train.mp3","water.mp3":"assets/e752e33cf1-water.mp3","win.mp3":"assets/d4d7bfac9b-win.mp3","zip.mp3":"assets/f1e3e6a5ee-zip.mp3"};
+// Before Nine  |  standalone game + TikTok Canvas
 ;(function(){
 'use strict'
 const api=typeof TTMinis!=='undefined'?TTMinis.game:typeof tt!=='undefined'?tt:null
@@ -118,6 +118,125 @@ function clock(){
 
 
 
+// Revisit rewards: one authenticated player, two consumable pass types.
+// No credentials or sessions are stored in local game data.
+const rewardOrigin="" // replaced at build time with the public HTTPS origin
+const rewards=createRewards(api,rewardOrigin)
+
+function createRewards(api,origin){
+ const empty=()=>({hint:[],revive:[]})
+ const enabled=!!(api&&origin)
+ let wallet=empty(),session=null,epoch=0,spending=false,checking=false,offline=false
+ const eligibleScenes=['REVISIT_EDUCATION','ADD_TO_DESKTOP']
+ function supports(name){
+  try{return typeof api[name]==='function'&&typeof api.canIUse==='function'&&api.canIUse(name)===true}
+  catch{return false}
+ }
+ function invoke(fn,timeout=8500){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('TIMEOUT')),timeout)
+   try{fn({success:r=>{clearTimeout(timer);resolve(r)},fail:()=>{clearTimeout(timer);reject(new Error('NETWORK'))}})}
+   catch(e){clearTimeout(timer);reject(e)}
+  })
+ }
+ async function post(path,body,token){
+  const header={'content-type':'application/json'}
+  if(token)header.Authorization='Bearer '+token
+  const r=await invoke(cb=>api.request({url:origin+'/v1/'+path,method:'POST',header,data:body,...cb}))
+  if(r.statusCode!==200)throw Object.assign(new Error('REJECTED'),{status:r.statusCode})
+  const v=typeof r.data==='string'?JSON.parse(r.data):r.data
+  if(!v||!Array.isArray(v.wallet?.hint)||!Array.isArray(v.wallet?.revive))throw Error('BAD_REPLY')
+  return v
+ }
+ async function login(){
+  const auth=await invoke(({success,fail})=>typeof TTMinis!=="undefined"?TTMinis.game.login({success,fail}):api.login({success,fail}))
+  if(typeof auth.code!=='string'||!auth.code)throw Error('LOGIN')
+  const r=await post('session',{code:auth.code})
+  if(!r.account||!r.session)throw Error('NO_SESSION')
+  return r
+ }
+ function clear(){
+  ++epoch;session=null;wallet=empty();checking=false;spending=false
+ }
+ function pending(kind){
+  const p=s.pendingPass
+  if(p&&p.kind===kind&&p.account===session?.account&&p.panel===s.panel)return p
+  return null
+ }
+ function offered(kind){
+  return !!(enabled&&session&&!checking&&!spending&&!s.arcade&&
+   (pending(kind)||wallet[kind].length>0))
+ }
+ async function use(kind){
+  if(!offered(kind))return
+  if(kind==='hint'&&(s.panel!=='hint'||s.clue||s.free))return
+  if(kind==='revive'&&(s.panel!=='fail'||s.revive))return
+  const gen=epoch,job=s
+  const request=pending(kind)||{passId:wallet[kind][0],account:session.account,kind,panel:s.panel,
+   operation:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2)}
+  s.pendingPass=request;save()
+  if(brokenSave){delete s.pendingPass;tell('Save unavailable. Pass not used.');return}
+  spending=true
+  try{
+   const {passId,operation}=request
+   const response=await post('use',{kind,passId,operation},session.session)
+   if(gen!==epoch||job!==s||hidden)return
+   if(!['USED','REPLAY'].includes(response.status)||response.operation!==operation||response.kind!==kind)throw Error('MISMATCH')
+   wallet=response.wallet
+   delete job.pendingPass
+   grant(kind);save()
+  }catch(e){
+   if(gen!==epoch||job!==s)return
+   if(e.status===409||e.status===404){delete s.pendingPass;wallet[kind]=wallet[kind].filter(id=>id!==request.passId);save();tell('Pass no longer available.')}
+   else if(e.status===401){tell('Refreshing session…');check()}
+   else tell('Could not confirm. Tap to retry.')
+  }finally{if(epoch===gen)spending=false}
+ }
+ async function check(){
+  if(!enabled||hidden)return
+  // Invalidate an old foreground's login and all its callbacks on account change.
+  clear()
+  const gen=epoch
+  checking=true;offline=false
+  const eligibility=supports('getRevisitMissionReward')
+   ?invoke(({success,fail})=>typeof TTMinis!=='undefined'?TTMinis.game.getRevisitMissionReward({success,fail}):api.getRevisitMissionReward({success,fail}),4500).catch(()=>null):Promise.resolve(null)
+  try{
+   const [identity,r]=await Promise.all([login(),eligibility])
+   if(gen!==epoch||hidden)return
+   session=identity;wallet=identity.wallet
+   if(r?.canReceiveReward===true&&eligibleScenes.includes(r.rewardScene)){
+    const grantResult=await post('revisit',{canReceiveReward:true,rewardScene:r.rewardScene},session.session)
+    if(gen!==epoch||hidden)return
+    wallet=grantResult.wallet
+    if(grantResult.status==='GRANTED_NOW'&&supports('reportMissionRewardGranted')){
+     try{if(typeof TTMinis!=='undefined')TTMinis.game.reportMissionRewardGranted();else api.reportMissionRewardGranted()}catch{}
+    }
+   }
+  }catch(e){if(gen===epoch)offline=true}
+  finally{
+   if(gen===epoch){
+    checking=false
+    const p=s.pendingPass
+    // A lost response can be reconciled with the original operation ID.
+    if(p&&pending(p.kind)&&!wallet[p.kind].includes(p.passId)&&!ad)await use(p.kind)
+   }
+  }
+ }
+ function summary(){
+  if(!enabled)return ''
+  if(checking)return 'Syncing passes…'
+  if(!session&&offline)return 'Passes offline · Tap to retry'
+  return 'Hint passes: '+wallet.hint.length+'     /     Revive passes: '+wallet.revive.length+(offline?' · Retry':'')
+ }
+ return {check,clear,use,offered,summary,enabled,
+  busy:()=>spending,
+  label:kind=>pending(kind)?'Retry pass':('Use '+(kind==='hint'?'Hint':'Revive')+' Pass  ×'+wallet[kind].length)}
+}
+
+
+
+
+
 function box(x,y,w,h,r,f){
  r=Math.max(0,Math.min(w/2,h/2,r));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()
  if(f){c.fillStyle=f;c.fill()}
@@ -125,8 +244,12 @@ function box(x,y,w,h,r,f){
 function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,Math.max(0,r),0,tau);c.fill()}
 function oval(x,y,w,h,f,a=0){local(x,y,()=>{c.scale(w,h);dot(0,0,1,f)},a)}
 function line(x,y,u,v,w,f){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineCap='round';c.lineWidth=w;c.strokeStyle=f;c.stroke()}
-function txt(t,x,y,n=16,f=ink,b=700,align='center',max=390){
- c.font=b+' '+n+'px "PingFang SC","Microsoft YaHei",sans-serif';c.fillStyle=f;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y,max)
+function txt(t,x,y,n=16,f=ink,b=700,align='center',max=330){
+ const value=String(t)
+ c.font=b+' '+n+'px Arial,Helvetica,sans-serif'
+ const width=c.measureText(value).width
+ if(width>max)c.font=b+' '+Math.max(n*.81,n*max/width)+'px Arial,Helvetica,sans-serif'
+ c.fillStyle=f;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y,max)
 }
 function star(x,y,r,f){c.beginPath();for(let i=0;i<8;i++){const k=i%2?r*.3:r;c.lineTo(x+k*Math.cos(i*PI/4),y+k*Math.sin(i*PI/4))}c.closePath();c.fillStyle=f;c.fill()}
 function local(x,y,fn,a=0,k=1){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);fn();c.restore()}
@@ -135,13 +258,29 @@ function ring(x,y,r,f,w=2,arc=1){c.beginPath();c.arc(x,y,r,-PI/2,-PI/2+tau*arc);
 function border(f,w=1){c.strokeStyle=f;c.lineWidth=w;c.stroke()}
 function glow(x,y,r,col){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'rgba(255,213,106,0)');dot(x,y,r,a)}
 function poly(p,col){c.beginPath();for(const a of p)c.lineTo(...a);c.closePath();c.fillStyle=col;c.fill()}
-function lines(text,x,y,n,limit,gap=25,color=ink,b=600){
- let a='';c.font=b+' '+n+'px "PingFang SC","Microsoft YaHei",sans-serif'
- for(const l of text){
- if(l==='\n'||c.measureText(a+l).width>limit){txt(a,x,y,n,color,b,'center',limit+2);a='';y+=gap}
- if(l!=='\n')a+=l
+function wrapWords(text,n,w,b=600){
+ c.font=b+' '+n+'px Arial,Helvetica,sans-serif'
+ const rows=[]
+ for(const paragraph of String(text).split('\n')){
+   let row=''
+   for(const word of paragraph.trim().split(/\s+/)){
+     const next=row?row+' '+word:word
+     if(row && c.measureText(next).width>w){rows.push(row);row=word}
+     else row=next
+   }
+   if(row)rows.push(row)
  }
- if(a)txt(a,x,y,n,color,b,'center',limit+2)
+ return rows
+}
+function lines(text,x,y,n,limit,gap=23,color=ink,b=600,maxRows=3){
+ let rows=wrapWords(text,n,limit,b)
+ while(rows.length>maxRows && n>11){n-=.5;rows=wrapWords(text,n,limit,b)}
+ rows.forEach((v,i)=>txt(v,x,y+i*gap,n,color,b,'center',limit))
+}
+function dialogue(t){
+ let n=15,rows=wrapWords(t,n,325,700)
+ while(rows.length>2&&n>11){n-=.5;rows=wrapWords(t,n,325,700)}
+ rows.forEach((v,i)=>txt(v,0,(i-(rows.length-1)*.5)*16,n,ink,700,'center',328))
 }
 function pop(x,y,n=10,color=gold){
  for(let i=0;i<n;i++)parts.push({x,y,vx:Math.random()*5-2.5,vy:Math.random()*-5-1,life:1,size:Math.random()*6+3,col:i%2?color:'#fffbd5'})
@@ -162,7 +301,7 @@ function person(i,x,y,h){sprite('girl',people[i],x,y,500,h)}
 function cast(i,x,y,w,h=w){
  sprite('cast',[[0,0,527,663],[620,0,1254,663],[0,670,487,1254],[521,665,1254,1254]][i],x,y,w,h)
 }
-const propName={phone:'手机',towel:'小方巾',water:'清水',brush:'发梳',needle:'金针',thread:'线轴',key:'钥匙',coat:'西装',shoes:'皮鞋',purse:'皮包',folder:'作品集',umbrella:'雨伞',card:'车卡',driver:'螺丝刀',tape:'胶带',paper:'票纸',kit:'针线',wet:'湿方巾',ticket:'车票'}
+const propName={phone:"Phone",towel:"Cloth",water:"Water",brush:"Brush",needle:"Needle",thread:"Spool",key:"Key",coat:"Jacket",shoes:"Shoes",purse:"Bag",folder:"Art",umbrella:"Umbrella",card:"Pass",driver:"Driver",tape:"Tape",paper:"Paper",kit:"Kit",wet:"Wet rag",ticket:"Ticket"}
 const props=Object.keys(propName)
 function prop(id,x,y,w,r=0,shadow=false){
  local(x,y,()=>{
@@ -221,9 +360,9 @@ function makePuzzle(type,saved){
  }
  function progress(){
   const a=count(),b=type==='sew'?8:9
-  let help=type==='sew'?'按住金色针孔，沿亮线缝到下一孔':type==='wire'?'点击旋转铜线，让电流从左上通到右下':'拖动两片互换，拼回海边的日出'
-  if(type==='wire'&&time-guide<180)help='沿高亮线路，按数字次数旋转黄框电路'
-  if(a===b)help=type==='sew'?'针脚收紧，外套缝好啦':type==='wire'?'电源恢复，售票机启动了':'日出又完整了'
+  let help=type==='sew'?"Drag from the gold hole to the next.":type==='wire'?"Rotate the wires to restore power.":"Swap pieces to restore the sunrise."
+  if(type==='wire'&&time-guide<180)help="Tap the gold tile as many times as shown."
+  if(a===b)help=type==='sew'?"Seam fixed!":type==='wire'?"Ticket machine back online!":"Sunrise restored."
   return {ratio:a/b,count:a+'/'+b,done:a===b,help}
  }
  function dump(){return type==='sew'?{type,n}:type==='wire'?{type,turns:turns.slice()}:{type,tiles:tiles.slice()}}
@@ -416,7 +555,7 @@ function makePuzzle(type,saved){
   polygon(navy,[23,90],[12,106],[21,106],[19,118],[32,100],[23,100])
   dot(358,296,20,'#032735');dot(358,296,17,lit===9?mint:'#a8b7a3')
   box(350,285,16,21,2,navy);box(347,291,22,10,2,navy);box(352,287,12,4,1,paper);box(352,300,12,4,1,paper)
-  txt(lit===9?'供电正常':'接通电源  →  售票机',190,372,14,lit===9?mint:paper)
+  txt(lit===9?"Power on":"POWER → TICKETS",190,372,14,lit===9?mint:paper)
  }
 
  // The square illustration is drawn once and reused under the torn paper masks.
@@ -530,7 +669,7 @@ function makePuzzle(type,saved){
   if(progress().done){shine(190,164,paper);return}
   const show=time-guide<150
   if(show&&held<0){
-   box(87,350,206,34,17,navy);txt('原画预览  ·  触碰继续',190,367,14,paper);return
+   box(87,350,206,34,17,navy);txt("Original · Tap to return",190,367,14,paper);return
   }
   box(21,31,338,338,1,'#271e2ba6')
   const target=held<0?-1:grid(px,py,23.5,33.5,111)
@@ -561,7 +700,7 @@ function makePuzzle(type,saved){
     star(...b,11,sun)
    }
   }
-  if(time-flash<60){box(104,348,172,34,16,navy);txt('已归位的图块固定啦',190,365,14,paper)}
+  if(time-flash<60){box(104,348,172,34,16,navy);txt("Correct pieces stay put.",190,365,14,paper)}
  }
  function draw(){
   c.save()
@@ -636,7 +775,7 @@ function makeNightPuzzle(type,saved){
  }
  function progress(){
   const done=round>=3
-  let help=type==='lens'?'拖红片叠到同形的青色印记上':type==='signal'?'移动推子，让红波与白波重合':'黄线进入绿区时，按下急停'
+  let help=type==='lens'?"Drag each red tile onto its teal match.":type==='signal'?"Match the red wave to the white one.":"Hit STOP when green crosses yellow."
   let fraction=0
   if(type==='lens')fraction=pieces.filter(p=>p.locked).length/pieces.length
   if(type==='signal'){
@@ -644,11 +783,11 @@ function makeNightPuzzle(type,saved){
    fraction=values.slice(0,m).filter((v,i)=>v===targets[i]).length/m
   }
   if(enabled){
-   if(type==='lens')help='沿黄线拖动红片，对齐相同图案'
-   if(type==='signal')help='把推子移到金色刻度上'
-   if(type==='press')help='已减速，绿区经过黄线时按急停'
+   if(type==='lens')help="Follow the dots to the matching shape."
+   if(type==='signal')help="Slide each knob to its gold mark."
+   if(type==='press')help="Slow motion. Stop on the yellow line."
   }
-  if(done)help=type==='lens'?'三张底片已经显影':type==='signal'?'三个频段都已还原':'印刷机已停稳'
+  if(done)help=type==='lens'?"All three images developed.":type==='signal'?"All three signals restored.":"The press has stopped."
   return {done,help,ratio:done?1:(round+fraction)/3,count:Math.min(3,round)+'/3'}
  }
  function hint(){
@@ -743,7 +882,7 @@ function makeNightPuzzle(type,saved){
   poly([[0,0],[175,0],[147,46],[0,46]],redInk)
   hatching(0,0,133,46,'#b9222d',15)
   poly([[27,4],[156,4],[136,45],[10,45]],redInk)
-  letter(label,82,25,19)
+  letter(label,78,25,18,bone,126)
   for(let j=0;j<3;j++){
    const end=j<round,active=j===round
    stamp(204+j*55,25,end?'✓':'0'+(j+1),end?aqua:active?bone:'#423e46',active||end?carbon:'#a39ba1',52)
@@ -807,7 +946,7 @@ function makeNightPuzzle(type,saved){
   c.restore()
  }
  function drawLens(){
-  head('底片叠印')
+  head("Match the film")
   box(0,52,380,348,0,carbon)
   skyline()
   for(let i=0;i<18;i++)for(let y of [55,344])box(16+i*20,y,10,5,1.3,bone)
@@ -855,17 +994,17 @@ function makeNightPuzzle(type,saved){
    c.save();c.globalAlpha=delta<(expert?23:33) ? .17 : .78
    overlay(pieces[held],px+dragX,py+dragY,paper,true);c.restore()
   }
-  stamp(72,374,'叠色显影',bone,carbon,101)
-  if(time-failAt<50)letter('未对齐，再试一次',232,374,15,acid)
+  stamp(72,374,"Overlay",bone,carbon,101)
+  if(time-failAt<50)letter("Almost! Try again.",232,374,15,acid)
   else{
-   dot(146,374,6,redInk);letter('移片',174,374,14)
-   dot(216,374,6,aqua);letter('底片',245,374,14)
+   dot(146,374,6,redInk);letter("Drag",174,374,14)
+   dot(216,374,6,aqua);letter("Film",245,374,14)
    letter(pieces.filter(p=>p.locked).length+' / '+pieces.length,322,374,16)
   }
  }
 
  function drawSignal(){
-  head('回放录音')
+  head("Playback")
   slab(12,63,356,132,10,carbon,shadow,4)
   c.save();box(17,68,346,122,6);c.clip()
   for(let x=20;x<=359;x+=17)line(x,67,x,190,1,'#474449')
@@ -873,7 +1012,7 @@ function makeNightPuzzle(type,saved){
   line(18,140,361,140,1.4,'#878382')
   for(let j=0;j<3;j++){
    let col=j===0?bone:j===1?redInk:aqua
-   box(37+j*117,77,17,4,1,col);letter(['原声','调频','吻合'][j],81+117*j,79,13,col)
+   box(37+j*117,77,17,4,1,col);letter(["Target","Tune","Match"][j],81+117*j,79,13,col)
   }
   const v=values.slice()
   if(held>=0)v[held]=preview
@@ -899,7 +1038,7 @@ function makeNightPuzzle(type,saved){
    const y=236+j*55,enabledRow=j<m,ok=v[j]===targets[j]
    slab(14,y-23,351,46,6,enabledRow?'#fff8e4':'#dbc9ab',carbon,2.6)
    box(14,y-23,65,46,5,enabledRow?carbon:'#625953')
-   letter(['频率','振幅','相位'][j],46,y-7,15)
+   letter(["Freq","Level","Phase"][j],46,y-7,15)
    const item=j===0?Math.round(100+v[j]*320/units)+' Hz':j===1?Math.round(35+65*v[j]/units)+'%':Math.round(310*v[j]/units)+'°'
    letter(item,46,y+10,11.2,ok?aqua:acid)
    if(!enabledRow)hatching(80,y-21,283,42,'#c9b99d',13)
@@ -922,7 +1061,7 @@ function makeNightPuzzle(type,saved){
    else if(held===j||enabled)letter(aim>x?'›':'‹',346,y-1,25,crimson)
    else dot(346,y,3,redInk)
   }
-  letter(enabled?'沿金色刻度调节，出现对勾即吻合':'对齐一项，滑块就会变绿',189,384,13,carbon)
+  letter(enabled?"Line up the gold marks for a check.":"A green slider means a match.",189,384,13,carbon)
  }
  function gear(x,y,r,a){
   local(x,y,()=>{
@@ -933,7 +1072,7 @@ function makeNightPuzzle(type,saved){
   },a)
  }
  function drawPress(){
-  head('印刷急停')
+  head("Stop the press")
   const m=held>=0?previousMark:motion(),ok=Math.abs(m.target-m.center)<=m.half
   const rpm=m.clock*full
   const wobble=Math.max(0,1-(time-failAt)/14)
@@ -982,13 +1121,13 @@ function makeNightPuzzle(type,saved){
    line(-86,-31,86,-31,2.8,'#ffa06d')
    screen(-87,12,176,18,.16,6)
    if(ok)box(-86,-26,172,52,5,'#991329')
-   letter(m.ready?'急  停':'回 弹',0,-1,31,paper)
+   letter(m.ready?"STOP":"Reset",0,-1,31,paper)
    poly([[-75,-9],[-75,9],[-64,0]],paper)
    poly([[75,-9],[75,9],[64,0]],paper)
   })
-  if(!m.ready||time-failAt<45&&!ok)stamp(190,117,'偏了！再来',redInk,bone,144,-.07)
-  else if(enabled)stamp(190,117,ok?'就是现在！':'慢放中',ok?aqua:paper,carbon,122,-.07)
-  letter(enabled?'辅助制动已开启':'对准黄线，按下红色按钮',190,387,13,carbon)
+  if(!m.ready||time-failAt<45&&!ok)stamp(190,117,"Missed! Retry",redInk,bone,144,-.07)
+  else if(enabled)stamp(190,117,ok?"Now!":"Slowed",ok?aqua:paper,carbon,122,-.07)
+  letter(enabled?"Brake assist on":"Hit red as green crosses yellow.",190,387,13,carbon)
   c.restore()
  }
  function draw(){
@@ -1005,13 +1144,13 @@ function makeNightPuzzle(type,saved){
   }
   if(time-winAt<44){
    const left=time-winAt
-   const txts={lens:'蓝燕显影',signal:'频段锁定',press:'制动成功'}
+   const txts={lens:"Blue Swallow",signal:"Signal locked",press:"Press stopped"}
    c.save();c.globalAlpha=limit((44-left)/12,0,1)
    local(190,128,()=>{
     poly([[-93,-23],[108,-23],[94,26],[-108,26]],shadow)
     poly([[-95,-29],[103,-29],[90,21],[-108,21]],type==='lens'?bone:redInk)
     if(type==='lens')swallow(-69,-3,1.1)
-    letter(txts[type],type==='lens'?14:0,-3,23,type==='lens'?carbon:paper)
+    letter(txts[type],type==='lens'?14:0,-3,18,type==='lens'?carbon:paper)
    },-.08,1+Math.max(0,1-left/10)*.16)
    c.restore()
   }
@@ -1029,96 +1168,96 @@ function makeNightPuzzle(type,saved){
 
 
 // A task is an id, the visible action, and an optional exact hint.
-const title=['出门大作战','暴雨中的站台','最后一张画']
+const title=["Out the Door","Platform in the Rain","The Last Sketch"]
 const storyTime=['08:12','08:37','08:56']
 const missions=[
  [
- ['phone','读未接消息','点床边正在响的红手机。'],
- ['towel','找到方巾','床上的折叠白方巾可以用。'],
- ['water','找一点清水','点击左边梳妆台上的水杯。'],
- ['wet','弄湿方巾','将物品栏里的方巾拖到水杯上。'],
- ['clean','救救毛衣','把湿方巾拖到胸前污渍上，左右擦。'],
- ['brush','找到梳子','梳子挂在镜子旁，找红色手柄。'],
- ['hair','整理头发','将发梳拖到小满的头发上。'],
- ['thread','翻找线轴','点左边梳妆台的抽屉。'],
- ['needle','找回金针','左下角的红针包里扎着一根金针。'],
- ['kit','穿针引线','把金针和线轴拖到一起。'],
- ['sew','缝好外套','把针线拖到右侧青色外套上。'],
- ['key','找门钥匙','点左边黄色皮包，翻出门钥匙。'],
- ['cat','叫醒年糕','快速点两下趴在红文件夹上的猫。'],
- ['folder','拿起作品集','猫让开后，拿起红色作品集。'],
- ['pack','收好作品集','把红作品集拖到左下方的皮包。'],
- ['shoes','换上皮鞋','点地毯上那双棕色皮鞋。'],
- ['exit','开门出发','把钥匙拖到木门金色把手上。']
+ ['phone',"Read the message","Tap the ringing red phone by the bed."],
+ ['towel',"Find a cloth","Use the folded white cloth on the bed."],
+ ['water',"Get some water","Tap the glass on the vanity at left."],
+ ['wet',"Wet the cloth","Drag the cloth onto the water in your bag."],
+ ['clean',"Save the sweater","Drag the wet cloth to the stain. Rub side to side."],
+ ['brush',"Find the brush","Look for a red handle by the mirror."],
+ ['hair',"Brush your hair","Drag the brush onto Xiaoman’s hair."],
+ ['thread',"Find the spool","Tap the vanity drawer on the left."],
+ ['needle',"Find the needle","Check the red pincushion at bottom left."],
+ ['kit',"Thread the needle","Drag the needle and spool together."],
+ ['sew',"Mend the jacket","Drag the sewing kit onto the teal jacket at right."],
+ ['key',"Find the key","Check the yellow bag on the left."],
+ ['cat',"Wake Mochi","Double-tap the cat on the red folder."],
+ ['folder',"Pick up the art","Once Mochi moves, take the red portfolio."],
+ ['pack',"Pack the art","Drag the portfolio to the bag at bottom left."],
+ ['shoes',"Put on shoes","Tap the brown shoes on the rug."],
+ ['exit',"Unlock the door","Drag the key to the gold handle on the door."]
  ],[
- ['card','找回车卡','紫色车卡掉在站台的长椅上。'],
- ['lock','打开工具箱','看车站时钟的时间。三位数是 837。'],
- ['driver','取出工具','点击左下角的红柄螺丝刀。'],
- ['wire','接通售票机','把螺丝刀放到售票机上，转通铜线。'],
- ['paper','找到票纸','地上的一叠纸是备用票纸。'],
- ['feed','装入票纸','将票纸拖到左边的售票机。'],
- ['swipe','刷卡购票','将紫色车卡拖到售票机的屏幕上。'],
- ['umbrella','捡起黄伞','黄伞靠在长椅最右边。'],
- ['share','回应陌生人','把伞拖向红衣婆婆，决定怎么做。'],
- ['ticket','取出车票','点机器下方的纸车票。'],
- ['ride','赶上列车','拖动车票到站台上的蓝色列车。']
+ ['card',"Find your pass","The purple pass is on the platform bench."],
+ ['lock',"Open the toolbox","Check the station clock. The code is 837."],
+ ['driver',"Get the tool","Tap the red screwdriver at bottom left."],
+ ['wire',"Fix the ticket machine","Use the screwdriver on the machine. Connect the wires."],
+ ['paper',"Find ticket paper","The stack on the floor is spare ticket paper."],
+ ['feed',"Load the paper","Drag the paper to the machine on the left."],
+ ['swipe',"Swipe your pass","Drag the purple pass to the ticket screen."],
+ ['umbrella',"Get the umbrella","Look at the far right of the bench."],
+ ['share',"Answer the stranger","Drag the umbrella to the lady in red. Choose what to do."],
+ ['ticket',"Take the ticket","Tap the paper ticket below the machine."],
+ ['ride',"Catch the train","Drag the ticket to the blue train."]
  ],[
- ['folder','取出画稿','点左下角红色作品集。'],
- ['mount','查看画稿','把作品集拖到左边空白画板上。'],
- ['tape','找到胶带','找找扶手椅前地上的胶带。'],
- ['poster','复原海报','把胶带拖到画板上，交换碎片。'],
- ['lamp','照亮作品','点击画架下方的台灯。'],
- ['radio','选一段配乐','点右侧窗边的收音机。'],
- ['present','开始提案','点击穿黄色外套的面试官。'],
- ['pitch','讲讲观众','想想清晨的列车上会有哪些人。'],
- ['brief','定下最后一笔','最后一个选择将决定你的结局。']
+ ['folder',"Get the artwork","Tap the red portfolio at bottom left."],
+ ['mount',"Inspect the artwork","Drag the portfolio to the blank board at left."],
+ ['tape',"Find the tape","Check the floor in front of the armchair."],
+ ['poster',"Fix the poster","Drag the tape to the board, then swap pieces."],
+ ['lamp',"Light the poster","Tap the lamp below the easel."],
+ ['radio',"Add a soundtrack","Tap the radio by the window on the right."],
+ ['present',"Start the pitch","Tap the interviewer in the yellow jacket."],
+ ['pitch',"Name your audience","Who rides the first train of the day?"],
+ ['brief',"Add a final touch","Your last choice decides the ending."]
  ]]
 const endingData=[
- ['给夜班人的灯','录用 · 年度主视觉','婆婆托站长捎来一张照片。她值了三十年夜班，头一次在车站海报上，看见一盏为自己留的灯。','小满成了海风工作室的插画师。'],
- ['向海出发','录用 · 独立插画师','海报挂上站台那天，一个提着行李的女孩指着画里的灯说：“看，快到家了。”','画稿的署名栏，第一次有了小满。'],
- ['下一站，日出','合作 · 城市明信片','“下一站，日出”印在一万张车票背后。小满没坐进办公室，却接到了第一套城市明信片的约稿。','她把第一张寄给了自己。'],
- ['迟来的第一班车','复试 · 再画一次','总监把稿子退回：“明天，去坐一次首班车吧。”清晨五点，小满看见满车打瞌睡的夜班人，翻开速写本。','这一次，她知道要画谁了。']
+ ["A Light for the Night Shift","Hired · Lead campaign artist","The stationmaster brings her photo. After 30 years of nights, she finally sees a light left on for her in a poster.","Xiaoman joins Sea Breeze Studio."],
+ ["Bound for the Sea","Hired · Freelance illustrator","The day the poster goes up, a girl with a suitcase points at the light. “Look. We’re almost home.”","For the first time, the credit reads Xiaoman."],
+ ["Next Stop, Sunrise","City postcard commission","“Next Stop, Sunrise” goes on 10,000 tickets. Xiaoman misses the studio job but lands her first postcard series.","She mails the first one to herself."],
+ ["A Late First Train","Second interview · Redraw","“Take the first train,” Lin says. At 5 AM, Xiaoman opens her sketchbook among dozing night workers.","This time, she knows who to draw."]
 ]
 const scripts={
- umbrella:['雨落在长椅上','婆婆','“我的伞断了。姑娘，能借你的伞走到站台吗？”','把伞留给她，护住画稿跑过去','一起撑伞，赶最近的检票口'],
- pitch:['面试 · 第一问','林总监','“画面很漂亮。但你想让谁停下脚步，看这张海报？”','刚下夜班，想看一场日出的人','来海边旅行，想拍照的人'],
- brief:['面试 · 最后一笔','林总监','“离九点还有一分钟。只准再改一处，你想加什么？”','在海岸上添一盏等人回家的灯','写上「下一站，日出」']
+ umbrella:["Rain on the Bench","Lady in red","“My umbrella broke. Could I borrow yours to get to the platform?”","Give her the umbrella. Run with my art.","Share it and rush to the nearest gate."],
+ pitch:["Interview · First question","Director Lin","“Beautiful work. Who do you want to stop and look at this poster?”","Night workers hoping to catch sunrise.","Tourists after a seaside photo."],
+ brief:["Interview · Final touch","Director Lin","“One minute to nine. You can change one thing. What would you add?”","A light on shore to guide people home.","The words “Next Stop, Sunrise.”"]
 }
 function objective(){
- if(s.ch===1&&s.flags.card&&!s.flags.lock&&s.expert)return ['lock','打开工具箱','用时钟上去掉冒号的数字：'+timeCode()+'。']
- if(s.panel==='wipe')return ['clean','救救毛衣','在咖啡渍上来回擦，直到变干净。']
+ if(s.ch===1&&s.flags.card&&!s.flags.lock&&s.expert)return ['lock',"Open the toolbox","Enter the clock digits without the colon: "+timeCode()+"."]
+ if(s.panel==='wipe')return ['clean',"Save the sweater","Rub back and forth until the stain is gone."]
  return missions[s.ch].find(m=>!has(m[0]))||missions[s.ch].slice(-1)[0]
 }
 function countSteps(){return missions[s.ch].filter(a=>has(a[0])).length}
 function instantLine(){
  if(s.ch>2)return nightTalk()
  if(!s.ch){
- if(!has('phone'))return '刚打翻咖啡，床上的手机又响了！'
- if(!has('clean'))return own('wet')?'先把胸前的咖啡渍擦掉！':'清水和方巾一起，应该能救这件毛衣。'
- if(!has('hair'))return '这头发，简直像被年糕刨过。'
- if(!has('sew'))return own('kit')?'针穿好了，门边的外套还差几针。':'衣襟开线了。上次的针线放在哪儿了？'
- if(!has('pack'))return has('cat')?'把画稿放进左边的黄皮包里。':'作品集呢？年糕，那可不是你的垫子！'
- if(!has('shoes'))return '总不能穿着袜子冲进面试间吧。'
- return '钥匙、画稿都齐了，快开门！'
+ if(!has('phone'))return "Coffee everywhere. Now my phone’s ringing!"
+ if(!has('clean'))return own('wet')?"Get this coffee off my sweater first!":"Water and a cloth might save this sweater."
+ if(!has('hair'))return "Did Mochi sleep in my hair?"
+ if(!has('sew'))return own('kit')?"Needle threaded. Just a few stitches now.":"A split seam! Where’s my sewing kit?"
+ if(!has('pack'))return has('cat')?"Pack the art in the yellow bag on the left.":"My portfolio! Mochi, that’s not a cushion!"
+ if(!has('shoes'))return "I can’t walk into an interview in socks."
+ return "Key, art, all set. Get that door open!"
  }
  if(s.ch===1){
- if(!has('lock'))return '售票机坏了。工具箱上刻着一只钟。'
- if(!has('wire'))return '拿上工具，试试接通那台机器。'
- if(!has('feed'))return '机器亮了，怎么还提示缺纸？'
- if(!has('swipe'))return '车卡掉哪儿了？我刚才坐过长椅。'
- if(!has('share'))return '婆婆在看这把黄伞。列车就要开了…'
- return '还来得及！拿好车票，去站台。'
+ if(!has('lock'))return "Machine’s dead. A clock on the toolbox?"
+ if(!has('wire'))return "A tool might get the machine running."
+ if(!has('feed'))return "It’s on! Why does it say “Out of paper”?"
+ if(!has('swipe'))return "Where’s my pass? I sat on the bench…"
+ if(!has('share'))return "She’s eyeing my umbrella. The train’s leaving…"
+ return "Still time! Grab the ticket and go."
  }
- if(!has('mount'))return s.choice.umbrella===0?'一路跑来，雨把文件夹打湿了。':'挤车时文件夹被门夹了一下…'
- if(!has('poster'))return '画稿裂开了！用胶带把它拼回去。'
- if(!has('lamp'))return '光线有点暗，画架旁有盏灯。'
- if(!has('radio'))return '收音机里，会不会有海浪的声音？'
- return '深呼吸。现在，轮到我讲故事了。'
+ if(!has('mount'))return s.choice.umbrella===0?"I ran, but the rain soaked my portfolio.":"My folder got caught in the train doors…"
+ if(!has('poster'))return "It’s torn! Tape the pieces back together."
+ if(!has('lamp'))return "A bit dim. There’s a lamp by the easel."
+ if(!has('radio'))return "Could I get ocean sounds on the radio?"
+ return "Deep breath. My turn to tell the story."
 }
 const optional=[
- [102,135,'第一张速写','小时候，我用一整盒蓝色画海。'],
- [255,158,'雨中的飞鸟','逆着风，原来可以飞得更稳。'],
- [344,130,'窗边的花','有人在每个早晨，给这盆花浇水。']
+ [102,135,"First Sketch","As a kid, I used every blue in the box to draw the sea."],
+ [255,158,"Wings in the Rain","I fly steadier into the wind."],
+ [344,130,"Flowers by the Window","Someone waters these flowers every morning."]
 ]
 const hintPoints=[
  {phone:[340,360],towel:[339,425],water:[43,292],clean:[205,278],brush:[55,184],hair:[198,186],thread:[55,354],needle:[69,459],sew:[339,240],key:[58,402],cat:[284,466],folder:[284,478],pack:[58,402],shoes:[130,480],exit:[363,289]},
@@ -1167,65 +1306,65 @@ function near(x,y){
 
 
 // Second case: the negative, the tape and the midnight edition.
-title.push('失窃的署名','零点前的杂音','最后一版')
+title.push("Stolen Credit","Midnight Static","The Final Edition")
 storyTime.push('22:10','23:14','23:57')
-optional.push([134,139,'窗外的蓝燕','红灯亮着，有人还在录。'],[251,202,'电波里的蓝燕','停顿的两秒，才是原声。'],[287,159,'油墨里的蓝燕','签名藏在每一道海浪里。'])
+optional.push([134,139,"A Swallow Outside","The red light’s on. Someone’s still recording."],[251,202,"A Swallow on the Air","The missing two seconds hold the truth."],[287,159,"A Swallow in Ink","A signature hides in every wave."])
 missions.push([
- ['phone','查看匿名短信','点翻倒椅子右侧发亮的手机。'],
- ['film','找原稿底片','红色档案柜里露出一截胶卷。'],
- ['slide','取监控截图','点右上角的监控摄像头。'],
- ['proof','把两张片子对齐','拖动原稿底片与监控片叠在一起。'],
- ['lens','比对蓝燕暗记','把叠片放在左边的发光拷贝台。'],
- ['burst','抢救底片','在倒计时结束前，依次点击 1、2、3。'],
- ['stamp','取工作室印章','桌子左下角有一枚红色印章。'],
- ['paper','找到外勤单','捡起地上落在椅子左边的白单据。'],
- ['pass','签发通行条','将印章盖在外勤单上。'],
- ['trust','确认接头人','点窗外发亮的电台图案，决定是否信任阿弦。'],
- ['leave','出发去楼顶','将通行条拖到窗外的电台图案上。']
+ ['phone',"Read the anonymous text","Tap the lit phone right of the fallen chair."],
+ ['film',"Find the negative","Film peeks out of the red file cabinet."],
+ ['slide',"Get the CCTV still","Tap the camera at the top right."],
+ ['proof',"Align the images","Drag the negative onto the CCTV still."],
+ ['lens',"Check the Blue Swallow","Place the overlay on the lit table at left."],
+ ['burst',"Save the film","Tap 1, 2, 3 before time runs out."],
+ ['stamp',"Get the studio seal","Look for the red seal on the desk’s lower left."],
+ ['paper',"Find the work slip","Take the white slip left of the chair."],
+ ['pass',"Issue a pass","Stamp the work slip with the seal."],
+ ['trust',"Meet your contact","Tap the radio icon outside. Do you trust Xian?"],
+ ['leave',"Head to the roof","Drag the pass to the radio icon outside."]
 ],[
- ['plug','拾起接头','拾起地上右边的金色接头。'],
- ['cord','拿到音频线','唱机下面有一圈黑线。'],
- ['lead','接好线头','把音频线与接头合起来。'],
- ['link','连接调音台','把接好的线拖到左下调音台。'],
- ['reel','找录音带','右墙上有盘黑色的录音带。'],
- ['load','装上录音带','把录音带装入左上方的开盘机。'],
- ['signal','重建录音','点调音台亮起的波形。'],
- ['burst','锁住信号','按数字顺序抢回录音，错过也能继续。'],
- ['voice','接听热线','接起右侧的红色电话。'],
- ['card','拿印厂门卡','取下左耳机边夹着的青色工作证。'],
- ['roof','赶去印刷厂','拖门卡到雨中的门上。']
+ ['plug',"Pick up the plug","Get the gold plug on the floor to the right."],
+ ['cord',"Get the audio cable","Check under the record player for coiled wire."],
+ ['lead',"Fix the cable","Combine the audio cable and plug."],
+ ['link',"Connect the mixer","Drag the fixed cable to the lower-left mixer."],
+ ['reel',"Find the tape","Look for a black reel on the right wall."],
+ ['load',"Mount the tape","Put the tape on the reel deck at top left."],
+ ['signal',"Restore the audio","Tap the glowing waveform on the mixer."],
+ ['burst',"Lock the signal","Tap in order. A miss won’t stop the story."],
+ ['voice',"Answer the call","Pick up the red phone on the right."],
+ ['card',"Get the print shop ID","Take the teal ID next to the headphones."],
+ ['roof',"Race to the print shop","Drag the ID to the door in the rain."]
 ],[
- ['paper','拿到试印页','左下方的报纸堆上有一张白色试印页。'],
- ['lenscap','找到放大镜','地上右下角的圆镜还有反光。'],
- ['sample','查验微缩字','把放大镜拖到试印页上。'],
- ['match','核对错误版号','把校样放在正中央的印刷滚筒上比对。'],
- ['key','取授权钥匙','左上安全栏挂着一把钥匙。'],
- ['release','开启急停保护盖','把钥匙拖到印刷机左侧的黄色锁孔上。'],
- ['press','截停高速印刷','点机器右下方的红色急停钮。'],
- ['burst','固定最后一版','按顺序点三个数字，争取抢下原版。'],
- ['publish','决定如何署名','点击中央的校样，决定最后一版的去向。']
+ ['paper',"Get a test print","Take the white sheet on the lower-left stack."],
+ ['lenscap',"Find the magnifier","The lens glints on the floor at bottom right."],
+ ['sample',"Read the microprint","Drag the magnifier onto the test print."],
+ ['match',"Check the edition","Compare the proof with the center roller."],
+ ['key',"Get the safety key","The key hangs on the upper-left railing."],
+ ['release',"Unlock the safety guard","Drag the key to the yellow keyhole on the left."],
+ ['press',"Stop the press","Tap the red stop button at bottom right."],
+ ['burst',"Save the final edition","Tap 1, 2, 3 in order to save the original."],
+ ['publish',"Choose the credits","Tap the proof in the middle to decide its fate."]
 ])
 const prologues=[
- ['凌晨零点，十万份','三个月后，《首班车》要上头版了。\n但画上的署名，被人换掉了。','阿弦发来一条消息：\n“拷贝台上找蓝燕。相信我。”'],
- ['是谁剪掉了两秒？','底片上有两只蓝燕。\n其中一只是阿弦的签名。','她把原始录音留在楼顶。\n找回缺失的两秒，听听当晚的约定。'],
- ['只剩最后三分钟','旧版已送上滚筒。\n第一捆报纸即将运走。','值班主任给了你一次停机权限。\n核准版号，赶在发车前换版。']
+ ["100,000 Copies at Midnight","Three months later, First Train makes the front page.\nThe credit is wrong.","Xian texts: “Find the Blue Swallow\non the light table. Trust me.”"],
+ ["Who cut two seconds?","Two Blue Swallows on the film.\nOne is Xian’s signature.","She left the tape on the roof.\nRestore two seconds to hear the deal."],
+ ["Three minutes left","The old plate is on the press.\nThe first bundle ships any minute.","The foreman grants you one stop.\nCheck the edition and switch plates."]
 ]
 Object.assign(scripts,{
- trust:['她也在监控里','阿弦','“我叫阿弦，原版是我救下的。敢把底片交给我吗？”','把原片交给她，分头取证','只给副本，自己保管原件'],
- voice:['两秒钟的真相','阿弦','“画是你画的，海浪是我刻的。有人把我们俩的名字都裁掉了。”','保存完整录音，带去印厂','现在就播出录音，叫停发行'],
- publish:['空白的署名栏','值班主任','“只够再出一版。署名照原约定，还是先封存原版？”','还原最初的署名，立刻重印','先封存原版，等天亮再说']
+ trust:["She’s on camera, too","Xian","“I’m Xian. I saved the original. Will you trust me with the film?”","Hand it over. Split up to find proof.","Give her a copy. Keep the original."],
+ voice:["Two Seconds of Truth","Xian","“You drew it. I carved the waves. Someone cut out both names.”","Save the full tape for the print shop.","Go live now. Stop distribution."],
+ publish:["A Blank Credit Line","Night Foreman","“One last edition. Restore the credits as agreed, or seal the original?”","Restore both names and reprint.","Seal the original until morning."]
 })
 endingData.push(
- ['两个人的黎明','共作 · 双署名','新报纸摊在屋顶。署名栏终于放得下两个人。阿弦把第一张抽出来：“这次，谁也别裁。”','太阳刚露头，第一班车开了。'],
- ['墨迹未干','复版 · 署名归还','小满拿出底片，指着蓝燕下的微缩字。主任叫停了旧版。新一批海报上，插画和版画分列两行。','这次，没人能再抹去那一笔。'],
- ['全城都听见','直播 · 延期发行','深夜电台播出了那两秒。听众寄来旧版照片。清晨，报社发出更正声明。','城市记住了两个人的名字。'],
- ['下一张白纸','封存 · 重新出发','原版进了档案袋。小满抱着年糕坐到天亮，在白纸上画下两只燕子，给阿弦留了半张。','明天，由她们自己决定怎么画。'])
-const nightTools={film:'原底片',slide:'监控片',proof:'叠片',stamp:'印章',pass:'通行条',plug:'接头',cord:'音频线',lead:'连接线',reel:'录音带',lenscap:'放大镜',sample:'校样'}
+ ["A Dawn for Two","Co-creators · Shared credit","On the roof, two names finally fit on the front page. Xian holds up the first copy. “No cropping this time.”","The sun peeks out. The first train leaves."],
+ ["Ink Still Wet","Reprint · Credits restored","Xiaoman shows the foreman the tiny print below the swallow. He stops the press. The new posters list both artists.","No one can erase that mark now."],
+ ["The Whole City Heard","On air · Release delayed","The station airs the missing clip. Listeners send in old photos. By dawn, the paper runs a correction.","The city remembers both names."],
+ ["A Blank Page","Sealed · A fresh start","Xiaoman files the original and holds Mochi till dawn. She draws two swallows, leaving half a page for Xian.","Tomorrow, they’ll draw on their own terms."])
+const nightTools={film:"Negative",slide:"CCTV",proof:"Overlay",stamp:"Seal",pass:"Pass",plug:"Plug",cord:"Cable",lead:"Lead",reel:"Reel",lenscap:"Lens",sample:"Proof"}
 Object.assign(propName,nightTools)
 function itemName(id){
- if(id==='paper'&&s.ch===3)return '外勤单'
- if(id==='paper'&&s.ch===5)return '试印页'
- if(id==='card'&&s.ch===4)return '门卡'
+ if(id==='paper'&&s.ch===3)return "Slip"
+ if(id==='paper'&&s.ch===5)return "Print"
+ if(id==='card'&&s.ch===4)return "ID"
  return propName[id]
 }
 function nightSpots(){
@@ -1252,56 +1391,56 @@ function nightSpots(){
 }
 function nightTalk(){
  const tips={
- phone:'有人动过我的画！先看匿名消息。',film:'红柜子被撬开了，原底片还在吗？',slide:'镜头上还留着一张热敏相片。',proof:'两张底片放在一起，或许看得清。',lens:'得借一点背光。',stamp:'要去电台，得有盖章的通行条。',paper:s.ch===3?'找一张没有被雨打湿的单据。':'看看他们已经印了什么。',pass:'这张外勤单还缺一枚章。',trust:'窗外那盏灯在闪。阿弦想要底片。',leave:'带上通行条，去窗外那座塔。',plug:'调音台断线了。先找金色接头。',cord:'唱机底下好像压着一截线。',lead:'把接头和断线接在一起。',link:'连接线要插在调音台上。',reel:'磁带在哪儿？看看右边的墙。',load:'把录音装进开盘机。',signal:'录音断断续续，得调准波形。',voice:'有人打进电台，是阿弦！',card:'耳机边上夹的是印厂门卡！',roof:'门外有近路。带门卡，走！',lenscap:'纸上的小字要放大才看得清。',sample:'把放大镜对准刚印出来的纸。',match:'这张校样要和机器的滚筒比对。',key:'主任把钥匙挂在左侧的栏杆上。',release:'用钥匙打开左边的保护锁。',press:'右下角，红色急停钮！',publish:'停下来了。现在，该往校样上写什么？'}
- return tips[objective()[0]]||'时间还在走。'
+ phone:"Someone changed my art! Check the text.",film:"They broke into the red cabinet. My film!",slide:"There’s a thermal print by the lens.",proof:"Maybe the two images line up.",lens:"I need a backlight.",stamp:"I need a stamped pass for the station.",paper:s.ch===3?"Find a slip the rain didn’t ruin.":"Let’s see what they printed.",pass:"The slip needs a seal.",trust:"That light’s flashing. Xian wants the film.",leave:"Take the pass to the tower outside.",plug:"Mixer unplugged. Find the gold plug.",cord:"A cable under the record player?",lead:"Put the plug back on the cable.",link:"Connect the lead to the mixer.",reel:"Where’s the tape? Try the right wall.",load:"Mount the tape on the reel deck.",signal:"It keeps cutting out. Match the waves.",voice:"Someone’s calling in. It’s Xian!",card:"A print shop ID by the headphones!",roof:"There’s a shortcut outside. Grab the ID!",lenscap:"I need a lens to read this tiny print.",sample:"Hold the lens over the fresh print.",match:"Compare the proof with the roller.",key:"The foreman’s key is on the left rail.",release:"Use the key on the left safety lock.",press:"Red stop button, bottom right!",publish:"Stopped. Whose names go on the proof?"}
+ return tips[objective()[0]]||"The clock’s ticking."
 }
 function nightUse(id,dest){
  if(own(dest))return combine(id,dest)
  if(s.ch===3){
  if(id==='proof'&&dest==='desk')return startPuzzle('lens')
  if(id==='pass'&&dest==='window'){
- if(!has('trust'))return tell('先放下通行条，点窗外的信号。')
+ if(!has('trust'))return tell("Put down the pass. Tap the signal outside.")
  remove(id);mark('leave');return finish()
  }
  }else if(s.ch===4){
- if(id==='lead'&&dest==='mix'){remove(id);mark('link','zip',79,335);return tell('指示灯亮了，录音带呢？')}
- if(id==='reel'&&dest==='deck'){remove(id);mark('load','stamp',65,230);return tell('开盘机已就绪。')}
+ if(id==='lead'&&dest==='mix'){remove(id);mark('link','zip',79,335);return tell("Light’s on. Where’s the tape?")}
+ if(id==='reel'&&dest==='deck'){remove(id);mark('load','stamp',65,230);return tell("Reel deck ready.")}
  if(id==='card'&&dest==='gate'){
- if(!has('voice'))return tell('先接电台的电话。')
+ if(!has('voice'))return tell("Answer the studio phone first.")
  remove(id);mark('roof');return finish()
  }
  }else{
- if(id==='sample'&&dest==='drum'){remove(id);mark('match','stamp',196,265);return tell('确认了！这是被裁掉署名的 B 版。')}
+ if(id==='sample'&&dest==='drum'){remove(id);mark('match','stamp',196,265);return tell("Edition B! Both names are gone.")}
  if(id==='key'&&dest==='latch'){
- if(!has('match'))return tell('先核对版号，不能停错机器。')
- remove(id);mark('release','zip',113,330);return tell('急停保护已解除。')
+ if(!has('match'))return tell("Check the edition. Don’t stop the wrong press.")
+ remove(id);mark('release','zip',113,330);return tell("Safety guard unlocked.")
  }
  }
  if(dest&&['film','slide','stamp','paper','cord','plug','lenscap'].includes(dest)&&nightRecipes[[id,dest].sort().join('/')]){
  take(dest);return combine(id,dest)
  }
- if(dest)lose('道具没对上。')
- else tell('对准设备再试试。')
+ if(dest)lose("Wrong item.")
+ else tell("Try the equipment again.")
 }
 const nightRecipes={'film/slide':'proof','paper/stamp':'pass','cord/plug':'lead','lenscap/paper':'sample'}
 function nightTouch(id){
- if(id==='phone'){mark('phone','phone',330,460);return tell('“对齐两张底片。注意右上角的监控。”',3400)}
- if(id==='desk')return own('proof')?use('proof','desk'):tell('拷贝台要放上两张叠好的底片。')
+ if(id==='phone'){mark('phone','phone',330,460);return tell("“Align both images. Camera at top right.”",3400)}
+ if(id==='desk')return own('proof')?use('proof','desk'):tell("Put both images together on the light table.")
  if(id==='window'){
  if(!has('phone')||!has('lens'))return tell(nightTalk())
  if(!has('trust'))return choose('trust')
- return own('pass')?use('pass','window'):tell('通行条还没盖章。')
+ return own('pass')?use('pass','window'):tell("The pass still needs a stamp.")
  }
- if(id==='deck')return own('reel')?use('reel',id):tell('开盘机还缺一盘带子。')
+ if(id==='deck')return own('reel')?use('reel',id):tell("The reel deck needs a tape.")
  if(id==='mix'){
  if(own('lead'))return use('lead',id)
  if(!has('link')||!has('load'))return tell(nightTalk())
  return startPuzzle('signal')
  }
- if(id==='hotline')return has('signal')?choose('voice'):tell('只有杂音，先还原录音。')
- if(id==='gate')return own('card')?use('card',id):tell('需要一张印厂门卡。')
- if(id==='latch')return own('key')?use('key',id):tell('左上方挂着主任的钥匙。')
- if(id==='stop')return has('release')?startPuzzle('press'):tell('先比对校样，再解除左侧保护锁。')
+ if(id==='hotline')return has('signal')?choose('voice'):tell("Just static. Restore the audio first.")
+ if(id==='gate')return own('card')?use('card',id):tell("You need a print shop ID.")
+ if(id==='latch')return own('key')?use('key',id):tell("The foreman’s key hangs at top left.")
+ if(id==='stop')return has('release')?startPuzzle('press'):tell("Check the proof, then unlock the left guard.")
  if(id==='drum'){
  if(has('press'))return choose('publish')
  if(own('sample'))return use('sample',id)
@@ -1321,10 +1460,10 @@ function nightAnswer(n){
  setPanel('play')
  const lost=id==='trust'?n:!n
  s.left=Math.max(1000,s.left+(lost?-4000:4000))
- tell((id==='trust'?(n?'已留底，阿弦先走了':'阿弦已替你叫车'):(n?'全城都听到了录音':'保全了母带'))+(lost?'  −4 秒':'  +4 秒'),3300)
+ tell((id==='trust'?(n?"You made a copy. Xian left first.":"Xian called a cab for you."):(n?"The whole city heard the tape.":"Master tape saved."))+(lost?"  −4s":"  +4s"),3300)
  }
 }
-const machineNames={sew:'修补衣襟',wire:'恢复供电',poster:'日出拼贴',lens:'底片叠印',signal:'还原录音',press:'印刷急停'}
+const machineNames={sew:"Mend the seam",wire:"Restore power",poster:"Sunrise puzzle",lens:"Match the film",signal:"Restore audio",press:"Stop the press"}
 const machines=['lens','signal','press']
 function machine(type,data){return machines.includes(type)?makeNightPuzzle(type,data):makePuzzle(type,data)}
 function lateFinish(id){
@@ -1344,10 +1483,11 @@ function burstClick(x,y){
 }
 function burstEnd(ok){
  setPanel('play');s.flags.burst=true;s.perfect=ok
- if(ok){s.left+=8000;sfx('impact');tell(['蓝燕显影！','录音已保存！','母版抢回来了！'][s.ch-3]+' +8 秒');celebrate()}
- else{s.mistakes++;s.left=Math.max(1000,s.left-6000);tell('没抢到加分，损失 6 秒。');sfx('fail')}
+ if(ok){s.left+=8000;sfx('impact');tell(["Blue Swallow found!","Audio saved!","Original saved!"][s.ch-3]+" +8s");celebrate()}
+ else{s.mistakes++;s.left=Math.max(1000,s.left-6000);tell("Missed the bonus. −6s");sfx('fail')}
  s.burst=null;save()
 }
+
 
 function mark(id,tone='step',x=208,y=425){
  if(!has(id)&&id!=='bird')frenzy();s.flags[id]=true
@@ -1355,14 +1495,14 @@ function mark(id,tone='step',x=208,y=425){
  select='';scanTo=0
 }
 function lose(text,amount=3){
- if(s.running){s.mistakes++;s.chain=0;shiver=time+10;s.left=Math.max(0,s.left-amount*1000);sfx('fail');tell(text+'  −'+amount+'秒');clock()}
+ if(s.running){s.mistakes++;s.chain=0;shiver=time+10;s.left=Math.max(0,s.left-amount*1000);sfx('fail');tell(text+'  −'+amount+"s");clock()}
  else tell(text)
 }
 function take(id,flag=id){
  if(own(id)||has(flag))return
- if(s.bag.length>=6){tell('手上拿满了，先组合或用掉两样。');return}
+ if(s.bag.length>=6){tell("Bag full. Use or combine items first.");return}
  s.bag.push(id);mark(flag,'find',40+64*(s.bag.length-1),655)
- tell('拿到「'+itemName(id)+'」')
+ tell("Found “"+itemName(id)+"”")
 }
 function remove(...ids){s.bag=s.bag.filter(v=>!ids.includes(v));select=''}
 function choose(k){
@@ -1373,7 +1513,7 @@ function answer(n){
  if(s.ch>=3)return nightAnswer(n)
  if(s.ask==='umbrella'){
  remove('umbrella');mark('share','magic');setPanel('play')
- tell(n?'她把伞往我这边推了推。':'她笑了：“我刚下夜班，正好看日出。”',3500)
+ tell(n?"She nudged the umbrella my way.":"“Just off work. In time for sunrise!”",3500)
  }else if(s.ask==='pitch'){
  mark('pitch','tap');choose('brief')
  }else{
@@ -1429,15 +1569,15 @@ function endPuzzle(){
  remove(({sew:'kit',wire:'driver',poster:'tape'})[id])
  s.puzzle=null;gamePuzzle=null;setPanel('play')
  mark(id,'magic',id==='sew'?218:66,272);flash=time+17
- tell(({sew:'衣襟缝好了，出门前再换上。',wire:'通电了！屏幕上写着「缺纸」。',poster:'接缝藏在了海浪里！'})[id])
+ tell(({sew:"Seam fixed! I’ll put it on before I go.",wire:"Power’s back! It says “Out of paper.”",poster:"The waves hide the seams!"})[id])
 }
 function combine(a,b){
  if(!own(a)||!own(b))return
  if(a===b){select='';return}
  const recipe=[a,b].sort().join('/')
  let product=nightRecipes[recipe]||{'towel/water':'wet','needle/thread':'kit'}[recipe]
- if(!product){select='';lose('这两样拼不到一起。');return}
- remove(a,b);take(product);sfx('combine');tell('组合成功  ·  '+itemName(product))
+ if(!product){select='';lose("Those two don’t go together.");return}
+ remove(a,b);take(product);sfx('combine');tell("Made  ·  "+itemName(product))
 }
 function use(id,dest){
  if(!own(id))return
@@ -1447,86 +1587,86 @@ function use(id,dest){
  if(!s.ch){
  if(id==='wet'&&dest==='girl'){setPanel('wipe');sfx('water');return}
  if(id==='brush'&&dest==='girl'){
- if(!has('clean'))return tell('先把毛衣上的咖啡处理掉吧。')
- remove(id);mark('hair','magic',207,193);flash=time+16;tell('绑上了幸运黄丝带。');return}
+ if(!has('clean'))return tell("Coffee stain first.")
+ remove(id);mark('hair','magic',207,193);flash=time+16;tell("My lucky yellow ribbon!");return}
  if(id==='kit'&&dest==='coat'){
- if(!has('hair'))return tell('头发还乱着，先收拾一下自己。')
+ if(!has('hair'))return tell("I need to fix my hair first.")
  return startPuzzle('sew')}
  if(id==='folder'&&dest==='purse'){
  remove(id);if(!has('key'))take('key')
- mark('pack','zip',55,403);tell('画稿和邀请函装好了。');return}
+ mark('pack','zip',55,403);tell("Artwork and invite packed.");return}
  if(id==='key'&&dest==='door'){
- if(!has('sew')||!has('pack')||!has('shoes'))return tell('先准备好：'+objective()[1]+'。')
+ if(!has('sew')||!has('pack')||!has('shoes'))return tell("First: "+objective()[1]+".")
  remove(id);mark('exit');finish();return}
  }else if(s.ch===1){
  if(id==='driver'&&dest==='machine')return startPuzzle('wire')
  if(id==='paper'&&dest==='machine'){
- if(!has('wire'))return tell('机器没电，先看看工具箱。')
- remove(id);mark('feed','zip',52,306);tell('票纸就位，还得刷车卡。');return}
+ if(!has('wire'))return tell("No power. Check the toolbox.")
+ remove(id);mark('feed','zip',52,306);tell("Paper’s in. Now swipe the pass.");return}
  if(id==='card'&&dest==='machine'){
- if(!has('feed'))return tell(has('wire')?'售票机里还没有纸。':'先让售票机亮起来。')
- remove(id);mark('swipe','stamp',52,328);tell('咔哒，出了一张票！');return}
+ if(!has('feed'))return tell(has('wire')?"It still needs paper.":"Get the machine running first.")
+ remove(id);mark('swipe','stamp',52,328);tell("Click! One ticket!");return}
  if(id==='umbrella'&&dest==='lady')return choose('umbrella')
  if(id==='ticket'&&dest==='train'){
- if(!has('share'))return tell('先问问红衣婆婆要不要伞。')
+ if(!has('share'))return tell("Ask the lady in red if she needs an umbrella.")
  remove(id);mark('ride');finish();return}
  }else{
  if(id==='folder'&&dest==='board'){
- remove(id);mark('mount','swipe',66,274);tell('糟了！折痕裂成了九片。');return}
+ remove(id);mark('mount','swipe',66,274);tell("Oh no! It tore into nine pieces.");return}
  if(id==='tape'&&dest==='board'){
- if(!has('mount'))return tell('先把作品集放到画板上。')
+ if(!has('mount'))return tell("Put the portfolio on the board first.")
  return startPuzzle('poster')}
  }
  if(dest&&['water','towel','needle','thread'].includes(dest)&&!has(dest)){
  if(['towel/water','needle/thread'].includes([id,dest].sort().join('/'))){take(dest);combine(id,dest);return}
  }
- if(dest)lose('这样用好像不行。')
- else tell('选中道具，再点场景里对应的位置。')
+ if(dest)lose("That won’t work here.")
+ else tell("Pick an item, then tap where it goes.")
 }
 function dressed(){return has('sew')&&has('pack')&&has('shoes')}
 function touchScene(id){
- if(!s.ch&&!has('phone')&&id!=='phone')return tell('先点一下床边响个不停的手机。')
- if(!id){tell('有亮光的地方藏着线索。');return}
+ if(!s.ch&&!has('phone')&&id!=='phone')return tell("Check that ringing phone by the bed.")
+ if(!id){tell("Look for a glint. It could be a clue.");return}
  if(id==='bird'){
  s.bonus.push(s.ch);s.left+=8000;pop(...optional[s.ch],17,pale);sfx('find')
- tell('找到蓝燕 · +8 秒  '+optional[s.ch][2]);return}
+ tell("Blue Swallow +8s  ·  "+optional[s.ch][2]);return}
  if(s.ch>=3)return nightTouch(id)
  if(id==='phone'){mark('phone','phone');setPanel('note');return}
  if(id==='cat'){
  const now=Date.now()
- if(now-catTap<650){mark('cat','swipe',284,461);tell('年糕跳开了！原来画稿压在下面。')}
- else{catTap=now;sfx('tap');tell('年糕：喵？再快点点我两下。')}
+ if(now-catTap<650){mark('cat','swipe',284,461);tell("Mochi jumped off! There’s my art.")}
+ else{catTap=now;sfx('tap');tell("Mochi: Meow? Double-tap me faster!")}
  return
  }
- if(id==='drawer'){take('thread');tell('抽屉里只有线。针落在哪儿了？');return}
+ if(id==='drawer'){take('thread');tell("Just thread. Where’s the needle?");return}
  if(id==='purse'){
- if(!has('key')){take('key');tell('皮包底下藏着门钥匙。');return}
- tell('把作品集装到这里，别忘了。');return}
- if(id==='shoes'){mark('shoes','step',130,480);tell('皮鞋准备好了。');return}
- if(id==='coat'){if(own('kit'))return use('kit','coat');tell('衣襟破了，找针和线一起补。');return}
- if(id==='door'){if(own('key'))return use('key','door');tell('门锁上了，翻翻皮包。');return}
+ if(!has('key')){take('key');tell("The key was at the bottom of my bag.");return}
+ tell("Don’t forget to pack the portfolio here.");return}
+ if(id==='shoes'){mark('shoes','step',130,480);tell("Shoes on!");return}
+ if(id==='coat'){if(own('kit'))return use('kit','coat');tell("The seam split. I need a needle and thread.");return}
+ if(id==='door'){if(own('key'))return use('key','door');tell("Locked. Try the handbag.");return}
  if(id==='girl'){tell(instantLine());return}
- if(id==='clock'){s.flags.timeSeen=true;tell('钟停在 8 点 '+timeCode().slice(1)+' 分。工具箱上也有钟。',3600);sfx('tick');return}
+ if(id==='clock'){s.flags.timeSeen=true;tell("The clock stopped at 8:"+timeCode().slice(1)+". There’s a clock on the toolbox, too.",3600);sfx('tick');return}
  if(id==='case'){setPanel('lock');sfx('tap');return}
- if(id==='lady'){if(own('umbrella'))return choose('umbrella');tell(has('share')?'婆婆：路上小心！':'婆婆：能帮我捡一下旁边的黄伞吗？');return}
- if(id==='train'){if(own('ticket'))return use('ticket','train');tell('海风线今天只认纸车票。');return}
+ if(id==='lady'){if(own('umbrella'))return choose('umbrella');tell(has('share')?"Lady: Safe travels!":"Lady: Could you grab that yellow umbrella?");return}
+ if(id==='train'){if(own('ticket'))return use('ticket','train');tell("Sea Breeze Line: Paper tickets only.");return}
  if(id==='machine'){
- if(has('swipe')){if(own('ticket'))tell('拿车票去赶蓝色列车。');else take('ticket');return}
+ if(has('swipe')){if(own('ticket'))tell("Take your ticket to the blue train.");else take('ticket');return}
  const need=!has('wire')?'driver':!has('feed')?'paper':'card'
  if(own(need))return use(need,'machine')
- tell(need==='driver'?'故障 · 请取站务工具箱的螺丝刀':need==='paper'?'请装入备用票纸。':'请使用车卡。');return}
+ tell(need==='driver'?"Fault. Get the screwdriver from the toolbox.":need==='paper'?"Load the spare ticket paper.":"Swipe your pass.");return}
  if(id==='board'){
- if(has('poster')){tell('《首班车》 · 小满，水彩与拼贴');return}
+ if(has('poster')){tell("First Train · Xiaoman, watercolor and collage");return}
  const need=has('mount')?'tape':'folder'
  if(own(need))return use(need,'board')
- tell(need==='folder'?'把作品集放到画板上。':'碎片背后可以贴胶带。');return}
+ tell(need==='folder'?"Put the portfolio on the board.":"Tape the pieces from the back.");return}
  if(id==='lamp'||id==='radio'){
- if(has(id)){tell(id==='radio'?'海浪声刚刚好。':'角度挺好，别再调啦。');return}
+ if(has(id)){tell(id==='radio'?"The waves sound just right.":"The angle’s fine. Leave it there!");return}
  if(id==='radio')waveSound();mark(id,id==='lamp'?'tap':'phone',id==='lamp'?60:281,id==='lamp'?363:191)
- tell(id==='lamp'?'光打在海面上，像真的日出。':'收音机响起了海浪声。');return}
+ tell(id==='lamp'?"The light hits the sea like a real sunrise.":"Waves drift out of the radio.");return}
  if(id==='boss'){
  if(has('poster')&&has('lamp')&&has('radio')){mark('present');choose('pitch')}
- else tell('林总监：'+(!has('poster')?'我想先看看画。':!has('lamp')?'能把画照亮一点吗？':'这幅画应该有什么声音？'))
+ else tell("Director Lin: "+(!has('poster')?"Let’s see the artwork first.":!has('lamp')?"Could you light it a little better?":"What should this picture sound like?"))
  return}
  if(itemName(id))take(id)
 }
@@ -1540,14 +1680,14 @@ function helpText(){
  if(s.clue)return a[2]
  if(s.ch>=3)return nightTalk()
  return ({
- phone:'消息来自海风工作室。',towel:'床上有块叠好的小布。',water:'镜子下面有半杯清水。',wet:'两件道具可以在物品栏合成。',clean:'衣服上的深褐色印子最显眼。',brush:'镜子旁边有个红色的小东西。',hair:'把散乱的头发梳一梳。',thread:'有把手的地方可能藏着东西。',needle:'找找地毯旁的红针包。',kit:'针和线要先在物品栏合起来。',sew:'外套挂在门口。',key:'试着翻翻黄色皮包。',cat:'一声叫不醒年糕，两声呢？',folder:'画稿是珊瑚红的。',pack:'用手提包保护你的画稿。',shoes:'看看脚边。',exit:'金属把手旁边有锁孔。',card:'刚才在长椅上坐过。',lock:'把车站的时间去掉冒号。',driver:'解锁后，左下角有工具。',wire:'螺丝刀能打开机器。',paper:'有叠白纸掉在了地上。',feed:'机器左边的槽口是进纸口。',swipe:'把卡放在亮起的屏幕上。',umbrella:'黄色的东西就在长椅旁。',share:'问问红衣婆婆。',ticket:'别忘了拿走机器吐出的票。',ride:'蓝白相间的列车还没走。',mount:'哪个地方适合展示画稿？',tape:'透明胶带滚到了椅子前面。',poster:'先固定碎纸，再交换位置。',lamp:'试试画架底下的灯。',radio:'右边的收音机也能互动。',present:'是时候和林总监说话了。'
+ phone:"A message from Sea Breeze Studio.",towel:"There’s a folded cloth on the bed.",water:"Half a glass of water under the mirror.",wet:"Combine two items in your bag.",clean:"That brown mark on her sweater stands out.",brush:"Something red by the mirror…",hair:"Brush those tangles out.",thread:"A handle? Try opening that drawer.",needle:"Look for a red pincushion by the rug.",kit:"Combine the needle and thread first.",sew:"The jacket’s by the door.",key:"Try the yellow handbag.",cat:"Mochi slept through one tap. Try two.",folder:"The portfolio is coral red.",pack:"Keep the artwork safe in the handbag.",shoes:"Look by your feet.",exit:"There’s a keyhole by the metal handle.",card:"I was sitting on that bench.",lock:"Read the station clock without the colon.",driver:"Once unlocked, look at the bottom left.",wire:"A screwdriver can open the machine.",paper:"Some white paper fell on the floor.",feed:"The paper slot is on the left.",swipe:"Swipe the pass on the lit screen.",umbrella:"Something yellow by the bench…",share:"Ask the lady in red.",ticket:"Don’t leave the ticket in the machine.",ride:"The blue and white train is still here.",mount:"Where could you display the artwork?",tape:"Clear tape rolled in front of the chair.",poster:"Tape the pieces, then swap them.",lamp:"Try the lamp below the easel.",radio:"Try the radio on the right.",present:"Time to talk to Director Lin."
  })[a[0]]||a[2]
 }
 
 function available(k){return !lockAd&&(!api||!!placements[k])}
 function grant(type){
- if(type==='extra'&&!s.extra){s.extra=true;s.left+=30000;tell('额外时间  +30 秒');pop(326,43)}
- if(type==='revive'&&!s.revive){s.revive=true;s.left=45000;setPanel(s.returnTo||'play');tell('再给自己一次机会！')}
+ if(type==='extra'&&!s.extra){s.extra=true;s.left+=30000;tell("Extra time  +30s");pop(326,43)}
+ if(type==='revive'&&!s.revive){s.revive=true;s.left=45000;setPanel(s.returnTo||'play');tell("One more chance!")}
  if(type==='hint')s.clue=true
  sfx('magic')
 }
@@ -1561,7 +1701,7 @@ function advert(type){
  try{unit?.offClose(close);unit?.offError(error);unit?.destroy?.()}catch(e){}
  lastTick=Date.now();music()
  if(type!=='interstitial'&&s===old){
- if(ok)grant(type);else tell('没有领取奖励，可以继续游戏。')
+ if(ok)grant(type);else tell("No reward. Keep playing.")
  }
  save()
  }
@@ -1651,7 +1791,7 @@ function room(){
  if(!has('folder'))prop('folder',284,478,90,.13,true)
  if(!has('cat')){
  oval(284,481,37,8,'#6b2f1b75');cast(2,284,444,96,91)
- if(Date.now()-catTap<700){box(260,376,80,28,12,cream);txt('喵？',300,390,15)}
+ if(Date.now()-catTap<700){box(260,376,80,28,12,cream);txt("Meow?",300,390,15)}
  }else cast(2,354,455,65,70)
  if(has('pack')&&has('shoes')&&has('sew'))glow(366,283,32,'#ffe891ee')
  for(let i=0;i<17;i++)dot(12+(i*139+time*.16)%375,107+(i*59+time*.21)%289,.5+i%3*.36,'#fffad697')
@@ -1672,7 +1812,7 @@ function station(){
  clockFace()
  local(53,310,()=>{
  box(-23,-25,43,41,4,has('wire')?'#174745':'#2b2e39')
- txt(!has('wire')?'故障':!has('feed')?'缺纸':!has('swipe')?'刷卡':'成功',-1,-6,14,has('wire')?pale:'#ff897b')
+ txt(!has('wire')?"Error":!has('feed')?"No paper":!has('swipe')?"Swipe":"Ready",-1,-6,11,has('wire')?pale:'#ff897b',700,'center',39)
  },-.05)
  if(has('swipe')&&!has('ticket'))prop('ticket',54,345,50,-.19,true)
  if(!has('share'))cast(0,324,318,112,150)
@@ -1688,7 +1828,7 @@ function station(){
  }
  girl()
  if(!has('paper'))prop('paper',109,448,61,-.14,true)
- if(own('ticket')){box(100,289,77,28,10,teal);txt('检票  ›',138,304,15,cream)}
+ if(own('ticket')){box(100,289,77,28,10,teal);txt("Tickets ›",138,304,15,cream)}
 }
 function studio(){
  cast(1,330,332,152,185)
@@ -1697,7 +1837,7 @@ function studio(){
  box(-51,-62,102,124,3,'#a26d47');box(-48,-59,96,118,2,cream)
  if(has('poster')){
  posterPic(0,-6,87)
- txt('首 班 车',0,46,11)
+ txt("First Train",0,46,11)
  }else if(has('mount')){
  for(let i=0;i<9;i++)local((i%3-1)*29,(Math.floor(i/3)-1)*32,()=>{
  box(-13,-14,26,28,1,['#e9a119','#407d8e','#f18562','#234e59'][i%4]);line(-5,-5,6,5,2,cream)
@@ -1730,7 +1870,7 @@ function scene(){
  const a=Math.sin(time*.1)*2
  slash(259,290+a,125,29,ink,7);border(cream,1.25)
  poly([[333,315+a],[349,315+a],[341,324+a]],ink)
- txt('面试通知 · 点击',324,304+a,14,cream)
+ txt("Tap for invite",324,304+a,14,cream)
  }
  if(!s.bonus.includes(s.ch))bird(...optional[s.ch].slice(0,2))
  if(s.panel==='play'){
@@ -1817,7 +1957,7 @@ function roll(){
  a.rng=(Math.imul(a.rng,1664525)+1013904223)>>>0
  return a.rng/4294967296
 }
-const paths=['稳健','均衡','冒险']
+const paths=["Steady","Balanced","Risky"]
 const startSeconds=[90,75,60],multipliers=[.8,1,1.4]
 function arcadeStart(){
  const style=s.arcade.style??1,daily=s.arcade.daily?today():''
@@ -1878,33 +2018,33 @@ function arcadePanel(){
  const a=s.arcade
  if(s.panel==='arcadeIntro'){
  const style=a.style??1
- panel('连战模式',70,671,'SCORE  ATTACK')
- button(40,175,157,46,'无尽追分',a.daily?'light':'green')
- button(206,175,157,46,'每日六关',a.daily?'green':'light')
+ panel("Puzzle rush",70,671,'SCORE  ATTACK')
+ button(40,175,157,46,"Endless run",a.daily?'light':'green')
+ button(206,175,157,46,"Daily Six",a.daily?'green':'light')
  ribbonArt(2,40,244,319,87)
- txt(a.daily?'当日同题  /  六关通关加剩余时间分':'每过一关补时  /  第七关起难度提升',200,357,15)
- txt('无提示连胜加分，10 秒内过关再加 50',200,388,14,teal)
+ txt(a.daily?"Same 6 daily puzzles. Finish for a time bonus.":"Gain time each round. It gets harder at 7.",200,357,15)
+ txt("No-hint streak bonus. Under 10s earns 50 more.",200,388,14,teal)
  for(let i=0;i<3;i++){
  const x=87+i*112,hot=i===style
  cut(x,449,103,72,i===1?.02:-.03,hot?ink:'#e8dcc9')
  bold(paths[i],x,438,18,hot?gold:ink,-.07)
- txt(startSeconds[i]+'秒 ×'+multipliers[i],x,468,13,hot?cream:ink)
+ txt(startSeconds[i]+"s ×"+multipliers[i],x,468,13,hot?cream:ink)
  }
- badge(200,531,a.daily?'今日最高  '+(records.date===today()?records.dailyBest:0)+' 分':'最高 '+records.best+' 分   /   '+records.top+' 关',246,ink)
- button(45,578,310,57,a.daily?'挑战今日六关   ›':'开始连战   ›')
- txt('返回封面',200,683,15,ink)
+ badge(200,531,a.daily?"Today’s best  "+(records.date===today()?records.dailyBest:0)+" pts":"Best "+records.best+" pts   /   "+records.top+" rounds",246,ink)
+ button(45,578,310,57,a.daily?"Play the Daily Six   ›":"Start run   ›")
+ txt("Main menu",200,683,15,ink)
  }else if(s.panel==='arcadePause'){
- panel('暂停连战',189,423,'TIME OUT')
- txt('第 '+a.wave+' 关   /   '+a.points+' 分',200,322,22)
- button(53,391,294,57,'继续解谜')
- button(53,490,294,54,'结束并结算','light')
+ panel("Pause run",189,423,'TIME OUT')
+ txt("Round "+a.wave+"  /  "+a.points+" pts",200,322,22)
+ button(53,391,294,57,"Resume")
+ button(53,490,294,54,"End run",'light')
  }else if(s.panel==='arcadeEnd'){
- panel(a.daily?'每日结算':'连战结算',98,608,a.daily&&a.wave===7?'ALL CLEAR':'FINISH')
+ panel(a.daily?"Daily results":"Run results",98,608,a.daily&&a.wave===7?'ALL CLEAR':'FINISH')
  txt(a.points,200,256,66,ink,900)
- txt('通过 '+(a.wave-1)+' 关   /   '+paths[a.style??1]+'路线',200,337,19)
- badge(200,421,'个人最高  '+(a.daily?records.dailyBest:records.best)+'  分',258,red)
- button(45,511,310,57,'再战一局')
- button(45,600,310,54,'返回封面','light')
+ txt("Cleared "+(a.wave-1)+"  /  "+paths[a.style??1]+" route",200,337,19)
+ badge(200,421,"Personal best  "+(a.daily?records.dailyBest:records.best)+" pts",258,red)
+ button(45,511,310,57,"Play again")
+ button(45,600,310,54,"Main menu",'light')
  }
 }
 function frenzy(){
@@ -1949,20 +2089,20 @@ function browseAct(x,y){
 function chapterSheet(){
  box(0,0,400,800,0,ink)
  poly([[0,0],[400,0],[400,263],[0,563]],red);tone(0,16,400,400,'#00000044')
- panel(pickAct<0?'章节回放':title[pickAct],56,690,pickAct<0?'CHAPTER  SELECT':'REPLAY   /   0'+(pickAct+1))
+ panel(pickAct<0?"Replay acts":title[pickAct],56,690,pickAct<0?'CHAPTER  SELECT':'REPLAY   /   0'+(pickAct+1))
  if(pickAct<0){
  for(let i=0;i<6;i++){
  const y=190+69*i,ok=unlocked(i)
  slash(33,y-30,334,60,ok?ink:'#ddd3c6',13)
  bold('0'+(i+1),72,y,24,ok?red:'#8b8386',-.07)
- txt(title[i],109,y-6,16,ok?cream:ink,800,'left')
- txt(storyTime[i]+' / '+(i<3?'九点面试':'午夜截稿'),109,y+14,11,ok?pale:teal,600,'left')
- if(!ok)txt('待解锁',287,y,14,teal)
+ txt(title[i],109,y-6,16,ok?cream:ink,800,'left',144)
+ txt(storyTime[i]+' / '+(i<3?"The 9 AM Interview":"Midnight Deadline"),109,y+14,11,ok?pale:teal,600,'left',144)
+ if(!ok)txt("Locked",287,y,14,teal)
  else if(!records.stars[i])bold('GO  ›',296,y,18,gold,-.03)
  else for(let z=0;z<3;z++)medal(272+z*26,y,11,z<records.stars[i])
  }
- bold('最高星数   '+records.stars.reduce((a,b)=>a+b,0)+' / 18',200,597,20,teal)
- button(51,644,298,54,'回到封面')
+ bold("Top stars   "+records.stars.reduce((a,b)=>a+b,0)+' / 18',200,597,20,teal)
+ button(51,644,298,54,"Main menu")
  }else{
  const n=pickAct
  if(n>2)ribbonArt(n-3,37,169,326,139)
@@ -1971,12 +2111,12 @@ function chapterSheet(){
  c.drawImage(images.cover,0,121,740,496,35,157,332,210)
  c.restore()
  }
- txt('从第 '+(n+1)+' 幕开始，替换本篇当前进度。',200,368,17)
- txt('另一篇进度、星数和结局册都会保留。',200,401,15,teal)
- txt('极限模式最高  '+records.expertStars[n]+' / 3 星   ·   限时，隐藏闪光',200,463,14)
- button(45,513,310,53,'普通   /   '+seconds[n]+' 秒')
- button(45,582,310,53,'极限   /   '+duration(n,true)+' 秒','red')
- txt('取消',200,690,16,teal)
+ txt("Start at Act "+(n+1)+". This resets this story.",200,368,17)
+ txt("Keep your other story, stars and endings.",200,401,15,teal)
+ txt("Expert best  "+records.expertStars[n]+" / 3 stars · Timed, no glints",200,463,14)
+ button(45,513,310,53,"Normal   /   "+seconds[n]+"s")
+ button(45,582,310,53,"Expert   /   "+duration(n,true)+"s",'red')
+ txt("Cancel",200,690,16,teal)
  }
 }
 
@@ -2004,77 +2144,89 @@ function uiIcon(id,x,y,k=1){
  }
  },0,k)
 }
+function passActions(kind,y){
+ const withAd=available(kind)
+ button(41,y,withAd?176:318,55,rewards.label(kind),'sun',14)
+ if(withAd)button(226,y,134,55,kind==='hint'?'Ad · Hint':'Ad · +45s','light',14)
+}
 function backCard(){
  const a=s.panel
  if(a==='note'){
- panel('面试时间有变！',132,544,'海风工作室  ·  08:12')
+ panel("Interview moved up!",132,544,"Sea Breeze Studio  ·  08:12")
  prop('phone',200,256,83,-.03,true)
- lines('小满，今天的插画师面试提前到\n上午九点，仍在海风工作室。',200,343,17,315,28)
- box(46,407,308,99,15,'#ffd7b9');txt('面试题目  ·  海岸线首班车',200,433,16,teal)
- txt('带一张让人愿意早起的海报。',200,476,17)
- txt('“只有 48 分钟了，咖啡偏偏在这时洒了！”',200,545,14,rustText,700,'center',317)
- button(51,581,298,57,'先救毛衣，再赶车  ›')
+ lines("Xiaoman, your interview is now at\n9 AM today, still at Sea Breeze Studio.",200,332,16,310,22)
+ box(46,407,308,99,15,'#ffd7b9');txt("Brief  ·  First Train on the Coast",200,433,16,teal)
+ txt("Bring a poster worth waking up for.",200,476,17)
+ txt("“48 minutes left. And now I spill coffee!”",200,545,14,rustText,700,'center',317)
+ button(51,581,298,57,"Save the sweater. Catch the train.  ›")
  }else if(a==='pause'){
- panel('中场休息',126,551,s.ch>=3?'逆袭人生 · 午夜截稿':'逆袭人生 · 九点面试')
- txt('第 '+(s.ch+1)+' 幕    '+title[s.ch],200,229,18,teal)
- txt('已发现 '+s.bonus.length+'/6 蓝燕    ·    '+s.archive.length+'/8 结局',200,268,15)
- button(52,288,296,46,s.mute?'开启声音':'关闭音乐与音效','light')
- button(52,346,296,44,'返回封面','light');button(52,411,296,57,'继续游戏')
- button(52,494,296,47,'重来本幕','light')
- button(52,565,296,47,'结局册','light')
- txt(s.archive.length?(s.expert?'切回剧情模式  ›':'挑战极限模式  ›'):'自动保存至当前设备',200,643,15,teal)
+ panel("Paused",126,551,s.ch>=3?"Before Nine · Midnight Deadline":"Before Nine · The 9 AM Interview")
+ txt("Act "+(s.ch+1)+"  ·  "+title[s.ch],200,229,18,teal)
+ txt("Found "+s.bonus.length+"/6 Blue Swallows  ·  "+s.archive.length+"/8 endings",200,rewards.enabled?247:268,14)
+ if(rewards.enabled)txt(rewards.summary(),200,271,13,teal)
+ button(52,288,296,46,s.mute?"Sound on":"Mute music and effects",'light')
+ button(52,346,296,44,"Main menu",'light');button(52,411,296,57,"Continue")
+ button(52,494,296,47,"Restart act",'light')
+ button(52,565,296,47,"Endings",'light')
+ txt(s.archive.length?(s.expert?"Back to Story Mode  ›":"Try Expert Mode  ›"):"Autosaved on this device",200,643,15,teal)
  }else if(a==='difficulty'){
- panel(s.expert?'回到剧情模式':'极限模式',148,517,'通关特典')
- txt(s.expert?'恢复常规时间和道具闪光。':'时间缩短，隐藏普通道具的闪光。',200,269,17)
- txt(s.expert?'重玩三幕，找出新的结局。':s.ch>=3?'底片更多，急停窗口更短。':'密码、铜线与拼图每次重新排列。',200,306,16)
- txt('极限纪录   '+(s.ch>2?s.nightRecord:s.record)+' / 9 星',200,375,21,teal)
- txt('重开本篇，保留蓝燕和结局册。',200,436,15,rustText)
- button(46,480,308,56,'切换模式并开始')
- button(46,557,308,53,'返回','light')
+ panel(s.expert?"Back to Story Mode":"Expert Mode",148,517,"Completion bonus")
+ txt(s.expert?"Restore normal timers and item glints.":"Less time. No glints on regular items.",200,269,17)
+ txt(s.expert?"Replay three acts for another ending.":s.ch>=3?"More negatives. Tighter brake timing.":"Codes, wires and tiles shuffle each run.",200,306,16)
+ txt("Expert best   "+(s.ch>2?s.nightRecord:s.record)+" / 9 stars",200,375,21,teal)
+ txt("Restart this story. Keep birds and endings.",200,436,15,rustText)
+ button(46,480,308,56,"Switch modes and play")
+ button(46,557,308,53,"Back",'light')
  }else if(a==='restart'){
- panel('重新开始本幕？',213,365,'确认重来')
- txt('本幕计时、道具和解谜进度将重置。',200,329,16)
- button(50,383,300,57,'确认重来','red')
- button(50,469,300,57,'保留进度','light')
+ panel("Restart this act?",213,365,"Restart")
+ txt("This resets the timer, items and puzzles.",200,329,16)
+ button(50,383,300,57,"Restart",'red')
+ button(50,469,300,57,"Keep playing",'light')
  }else if(a==='hint'){
- panel(s.clue?'下一步怎么做？':'小满的灵感',170,458,'提示 · '+(countSteps()+1)+' / '+missions[s.ch].length)
+ panel(s.clue?"What’s next?":"Xiaoman’s hunch",170,458,"Hint · "+(countSteps()+1)+' / '+missions[s.ch].length)
  uiIcon('hint',200,293,1.8)
- txt(objective()[1],200,351,22,teal)
- lines(helpText(),200,393,16,293,23)
- if(!s.clue)button(42,455,316,55,s.free?'免费查看具体做法':available('hint')?(api?'看广告 · 查看具体做法':'模拟广告 · 查看具体做法'):'查看具体做法','sun')
- button(42,532,316,53,'返回现场')
+ txt(objective()[1],200,351,21,teal,800,'center',289)
+ lines(helpText(),200,389,15,289,20)
+ if(!s.clue){
+ if(rewards.busy())button(42,455,316,55,'Checking pass…','light')
+ else if(!s.free&&rewards.offered('hint'))passActions('hint',455)
+ else button(42,455,316,55,s.free?'Show steps for free':available('hint')?(api?'Watch ad for steps':'Demo ad for steps'):'Show steps','sun')
+ }
+ button(42,532,316,53,"Back to scene")
  }else if(a==='journal'){
- panel('现场调查',86,634,'任务 '+countSteps()+' / '+missions[s.ch].length)
+ panel("Scene checklist",86,634,"Tasks "+countSteps()+' / '+missions[s.ch].length)
  const rows=missions[s.ch],off=journalPage*8
  rows.slice(off,off+8).forEach(([id,name],j)=>{
  let y=182+43*j
  const ok=has(id)
  box(42,y-18,316,37,10,ok?'#dddad3':'#f5dbcf')
  txt(String(off+j+1).padStart(2,'0'),70,y,14,ok?teal:rustText)
- txt(name,101,y,15,ink,700,'left')
- txt(ok?'完成':'待办',319,y,13,ok?teal:rustText)
+ txt(name,96,y,15,ink,700,'left',179)
+ txt(ok?"Done":"To do",319,y,13,ok?teal:rustText)
  })
  if(rows.length>8){
- button(53,519,76,37,'上一页','light',13);button(270,519,76,37,'下一页','light',13)
+ button(53,519,76,37,"Previous",'light',13);button(270,519,76,37,"Next",'light',13)
  txt((journalPage+1)+' / '+Math.ceil(rows.length/8),200,539,15)
  }
- txt('隐藏蓝燕 +8 秒    /    快速完成三步 +3 秒',200,588,13,teal)
- button(45,616,310,58,'标出可交互位置 · 6 秒')
+ txt("Hidden bird +8s   /   3 quick steps +3s",200,588,13,teal)
+ button(45,616,310,58,"Show hotspots for 6s")
  cross(348,130)
  }else if(a==='extra'){
- panel('还差一点时间？',185,411,'每幕限一次')
+ panel("Need more time?",185,411,"Once per act")
  uiIcon('timer',200,320,2.4)
- txt('完整观看后，当前关增加 30 秒。',200,396,16)
- button(46,449,308,58,api?'观看广告 +30 秒':'模拟广告 +30 秒','sun')
- button(46,522,308,44,'继续游戏','light')
+ txt("Finish the ad for 30 more seconds.",200,396,16)
+ button(46,449,308,58,api?"Watch ad  +30s":"Demo ad  +30s",'sun')
+ button(46,522,308,44,"Continue",'light')
  }else if(a==='fail'){
- panel('时间到了',145,541,'第 '+(s.ch+1)+' 幕  ·  '+title[s.ch])
+ panel("Time’s up",145,541,"Act "+(s.ch+1)+"  ·  "+title[s.ch])
  uiIcon('timer',200,281,2.2)
- txt('完成了 '+countSteps()+' / '+missions[s.ch].length+' 步',200,360,21)
- lines('下一步：'+objective()[1]+'。\n再试一次，你会比这次更快。',200,414,16,308,25)
- if(!s.revive&&available('revive'))button(46,491,308,55,api?'看广告 · 续关 45 秒':'模拟广告 · 续关 45 秒','sun')
- else txt('本幕没有可用的续关奖励',200,517,15,teal)
- button(46,578,308,56,'免费重试本幕')
+ txt("Completed "+countSteps()+' / '+missions[s.ch].length+" steps",200,360,21)
+ lines("Next: "+objective()[1]+".\nContinue for 45s or retry the act.",200,404,16,308,22)
+ if(rewards.busy())button(46,491,308,55,'Checking pass…','light')
+ else if(!s.revive&&rewards.offered('revive'))passActions('revive',491)
+ else if(!s.revive&&available('revive'))button(46,491,308,55,api?"Watch ad · Continue +45s":"Demo ad · Continue +45s",'sun')
+ else txt("No continues left this act",200,517,15,teal)
+ button(46,578,308,56,"Retry for free")
  }
 }
 const rustText='#ac4a2d'
@@ -2091,32 +2243,32 @@ function storyPanel(){
  panel(label,91,612,who+'  ·  '+storyTime[s.ch])
  if(s.ch>=3)ribbonArt(s.ch===3?1:s.ch-3,41,183,318,139);else cast(u?0:1,200,254,190,167)
  slash(37,344,326,87,'#f5e1cd')
- lines(words,200,369,16,284,26)
+ lines(words,200,364,15,284,22)
  button(39,457,322,55,one,'green',15)
  button(39,539,322,55,two,'light',15)
- txt(s.ask==='brief'?(s.choice.pitch?'“那就给旅人一个记住它的理由。”':'“好，我也坐过那班下夜班的车。”'):s.ask==='trust'?'交原件 +4 秒   /   留副本 −4 秒':s.ask==='voice'?'保全母带 −4 秒   /   直播 +4 秒':'你的选择会改变结局',200,651,14,rustText)
+ txt(s.ask==='brief'?(s.choice.pitch?"“Then give visitors a reason to remember it.”":"“I’ve taken that train after a night shift, too.”"):s.ask==='trust'?"Give original +4s   /   Keep it −4s":s.ask==='voice'?"Save master −4s   /   Go live +4s":"Your choice affects the ending.",200,651,14,rustText,700,'center',316)
  }else if(s.panel==='clear'){
- panel(s.ch?'赶上了！':'终于可以出门了',109,588,'第 '+(s.ch+1)+' 幕  ·  完成')
+ panel(s.ch?"Made it!":"Ready to go!",109,588,"Act "+(s.ch+1)+"  ·  Complete")
  for(let j=0;j<3;j++)medal(146+54*j,221-(j%2)*8,22,j<s.stars[s.ch])
  person(3,204,354,188)
  if(s.ch)prop('ticket',139,338,67,-.15,true)
  else prop('folder',261,348,68,.15,true)
- lines(s.ch?(s.choice.umbrella?'两个人挤在一把伞下，车门夹住了画稿。\n给自己留的时间只剩四分钟。':'婆婆把一枚车票夹送给我。\n回过神，画稿已经被雨打湿了。'):'年糕在窗边打了个哈欠。\n刚出门，天就下起了大雨。',200,480,15,315,25)
- txt('余时 '+Math.ceil(s.left/1000)+' 秒    ·    失误 '+s.mistakes+' 次',200,549,14,teal)
- button(46,580,308,57,s.ch?'08:56   走进工作室  ›':'08:37   赶到车站  ›')
- txt('余时超四分之一、无续关且失误不超过两次，各加一星',200,663,11,rustText,500,'center',319)
+ lines(s.ch?(s.choice.umbrella?"We shared the umbrella. The train doors caught my art.\nFour minutes left.":"She gave me a ticket clip.\nThe rain had soaked my art."):"Mochi yawned by the window.\nI stepped out into pouring rain.",200,473,15,315,23)
+ txt("Time left: "+Math.ceil(s.left/1000)+"s    ·    Mistakes: "+s.mistakes+" ",200,549,14,teal)
+ button(46,580,308,57,s.ch?"08:56   Enter the studio  ›":"08:37   Reach the station  ›")
+ txt("Earn stars: >25% time left, no continue, 2 mistakes or fewer.",200,663,11,rustText,500,'center',319)
  }else if(s.panel==='end'||s.panel==='view'){
  const n=s.panel==='view'?s.view:s.ending,[name,tag,text,last]=endingData[n]
- panel(name,58,691,'结局 '+(n+1)+' / 8  ·  '+tag)
+ panel(name,58,691,"Ending "+(n+1)+' / 8  ·  '+tag)
  endingArt(n,43,150,314,224)
- lines(text,200,410,16,302,25)
+ lines(text,200,399,15,304,20,ink,600,5)
  txt(last,200,507,15,teal,700,'center',315)
- txt('收集 '+s.bonus.length+' / 6 蓝燕     ·     '+s.stars.slice(s.ch>2?3:0,s.ch>2?6:3).reduce((a,b)=>a+b,0)+' / 9 星',200,547,14,rustText)
- if(s.panel==='view'){button(43,582,314,52,'回到结局册');return}
- button(43,582,314,52,s.ch>2?'更改决定 · 重演终幕':'续篇  /  午夜截稿   ›')
- button(43,651,151,50,s.ch>2?'重开夜篇':'重演面试','light')
- button(207,651,150,50,'结局册','sun')
- txt(s.ch>2?'返回封面   ›':s.expert?'回到剧情模式  ›':'已解锁 · 挑战极限模式  ›',200,726,14,teal)
+ txt("Found "+s.bonus.length+" / 6 Blue Swallows   ·   "+s.stars.slice(s.ch>2?3:0,s.ch>2?6:3).reduce((a,b)=>a+b,0)+" / 9 stars",200,547,14,rustText,700,'center',305)
+ if(s.panel==='view'){button(43,582,314,52,"Back to endings");return}
+ button(43,582,314,52,s.ch>2?"Change choices · Replay finale":"Next  /  Midnight Deadline   ›")
+ button(43,651,151,50,s.ch>2?"Restart night story":"Replay interview",'light')
+ button(207,651,150,50,"Endings",'sun')
+ txt(s.ch>2?"Main menu   ›":s.expert?"Back to Story Mode  ›":"Unlocked · Try Expert Mode  ›",200,726,14,teal)
  }
 }
 function drawCoffee(){
@@ -2148,25 +2300,25 @@ function zoomPanel(){
  badge(200,52,machineNames[id],156,red);if(s.arcade){bold('R'+s.arcade.wave,50,50,20,gold);bold(s.arcade.points+' PT',331,50,17,cream)}
  bold(p.help,200,108,18,cream,-.03,4,ink,352)
  box(10,162,380,400,1);border(cream,4);c.save();c.clip();c.translate(10,162);gamePuzzle.draw();c.restore()
- bold('进度 '+p.count+'    /    '+Math.ceil(s.left/1000)+' 秒',200,604,20,s.left<20000?gold:cream,-.035,4)
- button(26,649,165,55,s.arcade?'暂停连战':'稍后再做','light');button(209,649,165,55,id==='poster'?'查看原图':'给点提示','sun')
- if(s.arcade)txt('连胜 ×'+s.arcade.chain+'    /    提示会中断连胜',200,752,15,cream);else if(!s.extra&&available('extra'))txt((api?'观看广告':'模拟广告')+' · 加时 30 秒',200,751,16,gold)
+ bold("Progress "+p.count+'    /    '+Math.ceil(s.left/1000)+"s",200,604,20,s.left<20000?gold:cream,-.035,4)
+ button(26,649,165,55,s.arcade?"Pause run":"Try later",'light');button(209,649,165,55,id==='poster'?"See original":"Hint",'sun')
+ if(s.arcade)txt("Streak ×"+s.arcade.chain+"    /    Hints break your streak",200,752,15,cream);else if(!s.extra&&available('extra'))txt((api?"Watch ad":"Demo ad")+" · Add 30s",200,751,16,gold)
  }else if(s.panel==='lock'){
- panel('站务工具箱',110,590,'打开三位密码锁')
+ panel("Station toolbox",110,590,"Crack the 3-digit lock")
  cast(3,200,249,116,95)
  for(let j=0;j<3;j++){
- let x=119+j*81;button(x-31,317,62,38,'＋','light',20)
+ let x=119+j*81;button(x-31,317,62,38,'+','light',20)
  box(x-30,362,60,61,8,ink);txt(s.code[j],x,391,34,gold)
  button(x-31,428,62,38,'−','light',20)
  }
- txt('箱盖刻着：记住大钟停下的时刻。',200,512,15)
- txt(s.flags.timeSeen?'站台时钟：08:'+timeCode().slice(1):'想想车站的时钟，去掉冒号。',200,547,15,teal)
- button(43,572,314,51,'试试开锁')
- txt('回到站台   ·   还剩 '+Math.ceil(s.left/1000)+' 秒',200,660,16,teal)
+ txt("Engraved on the lid: When did the clock stop?",200,512,15)
+ txt(s.flags.timeSeen?"Station clock: 08:"+timeCode().slice(1):"Read the clock without the colon.",200,547,15,teal)
+ button(43,572,314,51,"Unlock")
+ txt("Platform   ·   Time left: "+Math.ceil(s.left/1000)+"s",200,660,16,teal)
  cross(350,151)
  }else if(s.panel==='wipe'){
  box(0,0,400,800,0,'#0d0c109a')
- txt('来回擦掉咖啡渍',200,94,23,cream)
+ txt("Rub out the coffee stain",200,94,23,cream)
  box(25,146,350,354,26,cream);c.save();c.clip();background(0)
  c.drawImage(images.close,25,146,350,354)
  drawCoffee()
@@ -2178,20 +2330,20 @@ function zoomPanel(){
  }
  c.restore()
  box(46,539,308,14,7,'#362936');if(s.wipe)box(46,539,308*s.wipe/350,14,7,pale)
- txt('还剩 '+Math.ceil(s.left/1000)+' 秒',200,599,18,cream)
- button(79,658,242,52,'回到房间','light')
+ txt("Time left: "+Math.ceil(s.left/1000)+"s",200,599,18,cream)
+ button(79,658,242,52,"Back to room",'light')
  }
 }
 function adPanel(){
  box(0,0,400,800,0,'#100c10dc')
- panel('模拟激励广告',188,413,'离线体验')
+ panel("Demo reward ad",188,413,"Offline demo")
  const t=clamp((Date.now()-ad.start)/3000,0,1)
- txt(({hint:'查看详细解法',extra:'增加 30 秒',revive:'保留进度，续关 45 秒'})[ad.type],200,302,19,teal)
- txt('这里不展示真实广告',200,350,15)
+ txt(({hint:"Show solution",extra:"Add 30s",revive:"Keep progress and add 45s"})[ad.type],200,302,19,teal)
+ txt("No real ad will play.",200,350,15)
  box(57,391,286,10,5,'#d1b998')
  if(t)box(57,391,286*t,10,5,teal)
- button(52,440,296,55,t<1?'播放中   '+Math.ceil((1-t)*3)+' 秒':'模拟完播并领取',t===1?'sun':'light')
- txt('提前关闭，不领取',200,545,16)
+ button(52,440,296,55,t<1?"Playing   "+Math.ceil((1-t)*3)+"s":"Simulate full view & claim",t===1?'sun':'light')
+ txt("Skip without reward",200,545,16)
 }
 function draw(){comicDraw()}
 
@@ -2215,11 +2367,14 @@ function tone(x,y,w,h,col='',gap=7,r=1.5){
 function bold(t,x,y,n,f,ang=0,outline=0,stroke=ink,max=394){
  local(x,y,()=>{
  c.transform(1,0,-.145,1,0,0)
- c.font='900 '+n+'px "Microsoft YaHei","PingFang SC","Arial Black",sans-serif'
+ c.font='900 '+n+'px "Arial Black",Arial,sans-serif'
+ const fWidth=c.measureText(String(t)).width
+ if(fWidth>max)n=Math.max(n*.76,n*max/fWidth)
+ c.font='900 '+n+'px "Arial Black",Arial,sans-serif'
  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
  c.strokeStyle=stroke;c.lineWidth=outline
  if(outline)c.strokeText(String(t),0,0,max)
- c.lineWidth=n*.043;c.strokeStyle=f;c.strokeText(String(t),0,0,max);c.fillStyle=f;c.fillText(String(t),0,0,max)
+ c.lineWidth=n*.024;c.strokeStyle=f;c.strokeText(String(t),0,0,max);c.fillStyle=f;c.fillText(String(t),0,0,max)
  },ang)
 }
 function cut(x,y,w,h,angle,fill,edge=ink,depth=4){
@@ -2259,40 +2414,37 @@ function cover(){
  hatch(0,766,400,34,8,'#180e1780')
  poly([[0,0],[211,0],[128,17],[157,17],[0,49]],ink)
  cut(78,27,115,33,-.09,ink,cream,2)
- bold('章节回放  ›',78,26,15,cream,-.09)
+ bold("Replay acts  ›",78,26,15,cream,-.09)
  cut(363,37,42,34,-.1,ink,cream,3)
  txt(s.mute?'×':'♫',363,36,21,cream)
  const introMs=Math.max(0,Date.now()-menuStamp)
  const rise=Math.max(0,1-introMs/235)
  local(-rise*234,0,()=>{
- cut(114,335,168,28,-.16,ink,cream,2)
- bold('九点面试 × 午夜截稿',114,335,14,cream,-.16)
- const main='逆袭人生'
- for(let i=0;i<4;i++){
- const x=55+i*93,y=421-i*11+(i%2?4:0),a=[-.18,-.04,-.24,-.08][i]
- const k=[85,92,85,89][i]
- bold(main[i],x+5,y+6,k,ink,a,16,cream)
- bold(main[i],x,y,k,i===2?gold:cream,a,12,ink)
+ cut(113,304,160,26,-.13,ink,cream,3)
+ bold('MIDNIGHT DEADLINE',113,304,13,cream,-.13,0,ink,145)
+ for(const [t,x,y,n,w,a,f] of [['BEFORE',166,362,72,305,-.11,cream],['NINE',245,428,97,271,-.119,gold]]){
+   bold(t,x+4,y+5,n,ink,a,15,cream,w)
+   bold(t,x,y,n,f,a,10,ink,w)
  }
  },0)
  for(let i=0;i<4;i++)shard([26,215,359,316][i],[361,318,434,59][i],6+Math.sin(time*.06+i)*3,cream)
  const isNew=!s.tutorial&&!s.ch&&!s.running, night=s.ch>=3
- const top=s.arcade?'继续连战':isNew?'九点面试':s.panel==='end'?'查看结局':'继续游戏'
- const sub=s.arcade?'返回剧情':night?'九点面试':'午夜截稿'
+ const top=s.arcade?"Resume run":isNew?"The 9 AM Interview":s.panel==='end'?"View ending":"Continue"
+ const sub=s.arcade?"Back to story":night?"The 9 AM Interview":"Midnight Deadline"
  const label=s.arcade?'R '+s.arcade.wave:isNew?'01 — 03':title[s.ch]
- for(let [i,n] of [top,sub,'无尽连战'].entries()){
+ for(let [i,n] of [top,sub,"Endless run"].entries()){
  let x=[190,214,188][i],y=[547,632,714][i],a=[-.057,.036,-.048][i],w=[319,300,308][i]
  local(x+Math.max(0,250+i*42-introMs)*.86,y,()=>{
  const f=i===0?cream:i===1?red:ink,fg=i===0?ink:cream
  cut(0,0,w,64,0,f,i===0?ink:cream,5)
- hatch(-w*.46,-22,38,46,7,i===0?red:'#fff6e242')
- bold(n,-29,-1,29,fg,0,0,ink,139)
- txt([label,s.arcade?'STORY':night?'01 — 03':'04 — 06',records.best?'BEST '+records.best:'每日六关'][i],84,0,12,fg,900,'center',80)
+ hatch(-w*.46,-22,26,46,7,i===0?red:'#fff6e242')
+ bold(n.replace(/^The /,'').toUpperCase(),-24,-1,21,fg,0,0,ink,161)
+ txt([isNew||s.arcade?label:'ACT 0'+(s.ch+1),s.arcade?'STORY':night?'01 — 03':'04 — 06',records.best?'BEST '+records.best:"Daily Six"][i],92,0,11,fg,900,'center',48)
  poly([[w*.406,-10],[w*.45,-1],[w*.395,10]],i===0?red:cream)
  },a)
  }
  box(0,773,400,27,0,ink)
- txt('已收藏  '+s.archive.length+'/8  结局     /     '+s.bonus.length+'/6  蓝燕',200,786,12,cream)
+ txt("Found  "+s.archive.length+"/8 endings   /   "+s.bonus.length+"/6 Blue Swallows",200,786,12,cream)
 }
 function button(x,y,w,h,label,style='green',size=17){
  const sun=style==='sun',light=style==='light',fg=light||sun?ink:cream
@@ -2311,7 +2463,7 @@ function badge(x,y,label,w=76,col=red){
  cut(x,y,w,25,-.041,col,col===ink?cream:ink,2)
  bold(label,x,y,13,cream,-.041,0,ink,w-6)
 }
-function panel(t,y=119,h=569,tag='九点面试'){
+function panel(t,y=119,h=569,tag="The 9 AM Interview"){
  const b=y+h
  poly([[5,y+10],[377,y-12],[399,b-11],[51,b+17],[6,b-44]],red)
  poly([[15,y-1],[391,y+6],[378,b+3],[14,b-8],[23,b-30]],ink)
@@ -2319,7 +2471,7 @@ function panel(t,y=119,h=569,tag='九点面试'){
  poly([[19,y+6],[117,y+2],[18,y+72]],'#ed2938')
  poly([[384,b-82],[379,b-22],[312,b]],ink)
  hatch(30,b-38,52,18,6,'#28232735')
- badge(198,y+3,tag,Math.max(164,tag.length*14+16),ink)
+ badge(198,y+3,tag,clamp(tag.length*8+28,164,326),ink)
  bold(t,200,y+55,26,ink,-.044,0,cream,277)
 }
 function cross(x,y){
@@ -2332,7 +2484,7 @@ function header(){
  cut(34,35,44,43,-.12,ink,cream,2)
  uiIcon('pause',34,35)
  bold('0'+(s.ch+1),95,34,40,cream,-.11,5)
- bold(title[s.ch],188,40,22,cream,-.075,4,ink,132)
+ bold(title[s.ch],189,40,19,cream,-.075,4,ink,132)
  txt(s.expert?'EXPERT':s.ch>2?'NIGHT SHIFT':'BEFORE NINE',185,11,10,ink,900)
  let warn=s.left<=25000
  cut(331,34,114,46,.055,warn?red:cream,warn?cream:ink,3)
@@ -2354,31 +2506,31 @@ function tray(){
  // Lettered dialogue balloon and the speaker's torn tag.
  poly([[7,517],[124,518],[103,494],[159,515],[394,505],[382,568],[20,586]],ink)
  poly([[12,521],[134,522],[119,506],[157,519],[388,510],[376,564],[25,581]],cream)
- let t=select?'点另一件道具组合，或点场景使用。':instantLine()
+ let t=select?"Tap an item to combine or a spot to use.":instantLine()
  if(msg&&Date.now()<msgEnd)t=msg
- local(200,546,()=>txt(t,0,0,16,ink,800,'center',334),-.035)
+ local(200,546,()=>dialogue(t),-.035)
  cut(63,510,94,24,-.088,red,ink,2)
- bold(select?itemName(select):'小 满',62,510,14,cream,-.088)
+ bold(select?itemName(select):"Xiaoman",62,510,14,cream,-.088,0,ink,79)
  bold('ITEMS',47,605,16,cream,-.05)
- txt(s.bag.length?'点选或拖动  /  两件道具可组合':'点击亮点收集物品',382,605,12,cream,700,'right')
+ txt(s.bag.length?"Tap or drag. Combine two items.":"Tap glowing spots to collect items.",382,605,12,cream,700,'right')
  for(let j=0;j<6;j++){
  const x=40+64*j,id=s.bag[j],on=id&&id===select
  local(x,659,()=>{
  const f=on?gold:id?cream:'#262329'
  poly([[-25,-32],[30,-34],[24,31],[-29,35]],f);border(on?red:id?cream:'#625d64',on?3:1.2)
- if(id){prop(id,0,-8,41);txt(itemName(id),-1,19,12,ink,900)}
+ if(id){prop(id,0,-8,41);txt(itemName(id),-1,19,12,ink,900,'center',47)}
  else{hatch(-15,-12,30,24,6,'#37343c');bold('0'+(j+1),0,0,15,'#85808a',-.08)}
  },j%2?.035:-.035)
  }
  poly([[0,724],[400,693],[400,800],[0,800]],red)
  hatch(0,777,400,26,7,'#110f1580')
- for(const [i,label,note] of [[0,'提示',s.free?'免费 1 次':available('hint')?'可看广告':'线索'],[1,'加时',s.extra?'本幕已用':available('extra')?(api?'广告 +30s':'模拟 +30s'):'未开通'],[2,'调查','任务清单']]){
+ for(const [i,label,note] of [[0,"Hint",s.free?"1 free":available('hint')?"Ad available":"Clue"],[1,"Time",s.extra?"Used":available('extra')?(api?"Ad +30s":"Demo +30s"):"Unavailable"],[2,"Inspect","Checklist"]]){
  const x=70+130*i,y=i===1?755:747
  local(x,y,()=>{
  cut(0,0,115,63,0,ink,cream,3)
  uiIcon(['hint','timer','eye'][i],-32,0,.83)
- bold(label,14,-10,21,cream)
- txt(note,13,13,11,gold)
+ bold(label,14,-10,18,cream,0,0,ink,68)
+ txt(note,13,13,11,gold,700,'center',68)
  },[-.07,.055,-.06][i])
  }
 }
@@ -2445,7 +2597,7 @@ function drawTool(id){
  }else if(id==='pass'){
  box(-17,-21,34,42,0,cream);border(ink,1.5)
  for(let i=0;i<4;i++)line(-12,i*5-15,11,i*5-15,2,ink)
- ring(5,8,9,red,2);bold('准',5,8,12,red,-.17)
+ ring(5,8,9,red,2);bold("OK",5,8,12,red,-.17)
  }else if(id==='reel'){
  dot(0,0,23,ink);ring(0,0,21,gold)
  for(let j=0;j<5;j++)local(0,0,()=>dot(0,-13,5,cream),tau*j/5)
@@ -2483,10 +2635,10 @@ function nightRoom(){
  if(!has('phone')){
  pulse(330,460)
  cut(293,408,123,27,-.065,red,ink,2)
- bold('匿名来信  !',294,408,14,cream,-.07)
+ bold("Anonymous tip!",294,408,14,cream,-.07)
  }
  }else if(i===1){
- box(195,267,34,58,2,ink);border(cream);txt('出口',212,285,13,cream);bold('➜',211,303,17,gold)
+ box(195,267,34,58,2,ink);border(cream);txt('EXIT',212,285,10,cream);bold('➜',211,303,17,gold)
  if(has('load')){
  for(let x of [36,94])prop('reel',x,229,54,time*.042)
  }
@@ -2502,7 +2654,7 @@ function nightRoom(){
  if(has('match')){
  local(195,260,()=>{
  box(-44,-40,88,80,1,cream);posterPic(0,0,70)
- bold(has('press')?'停 版':'B 版',0,0,22,red,-.2,4,ink)
+ bold(has('press')?"STOP":"ED. B",0,0,22,red,-.2,4,ink)
  },.04)
  }else{
  for(let j=0;j<4;j++)line(169,244+(j*14+time*.85)%56,235,244+(j*14+time*.85)%56,2,'#fff5da88')
@@ -2534,8 +2686,8 @@ function alertPanel(){
  box(0,0,400,800,0,ink)
  poly([[0,9],[400,0],[400,177],[0,257]],red)
  ribbonArt(i,2,36,395,148,17)
- bold(['抢救底片！','锁住录音！','抢下原版！'][i],194,194,38,cream,-.087,8,ink)
- txt('从 1 到 3 快速点击  /  成功 +8 秒',200,256,16,cream)
+ bold(["Save the film!","Lock the signal!","Save the original!"][i],194,194,38,cream,-.087,8,ink)
+ txt("Tap 1, 2, 3 in order for +8s",200,256,16,cream)
  for(let j=0;j<3;j++){
  let [x,y]=b.points[j],on=b.n===j,ok=b.n>j
  if(on)pulse(x,y,42)
@@ -2545,7 +2697,7 @@ function alertPanel(){
  }
  bold((b.ms/1000).toFixed(1)+' S',200,664,45,gold,-.04)
  slash(36,714,328,16,'#474447');slash(36,714,Math.max(12,b.ms/b.full*328),16,red)
- txt('超时损失 6 秒，剧情仍可继续',200,760,14,cream)
+ txt("Miss it and lose 6s. The story goes on.",200,760,14,cream)
 }
 function nightDialog(){
  let i=s.ch-3
@@ -2553,34 +2705,34 @@ function nightDialog(){
  let d=prologues[i]
  panel(d[0],94,618,'0'+(s.ch+1)+'   /   '+storyTime[s.ch])
  ribbonArt(i,36,195,328,123)
- lines(d[1],200,370,18,308,30)
- lines(d[2],200,465,16,309,26,teal)
- button(46,580,308,57,'开始追查   ›')
- txt('返回封面',200,681,14,ink)
+ lines(d[1],200,363,17,310,25)
+ lines(d[2],200,456,16,309,24,teal)
+ button(46,580,308,57,"Investigate  ›")
+ txt("Main menu",200,681,14,ink)
  }else if(s.panel==='clear'){
- panel(i?'信号已锁定':'暗记显影',90,612,'CASE   /   0'+(s.ch+1))
+ panel(i?"Signal locked":"Mark revealed",90,612,'CASE   /   0'+(s.ch+1))
  ribbonArt(i,38,188,324,132)
  for(let j=0;j<3;j++)medal(145+55*j,366,21,j<s.stars[s.ch])
- lines(i?(s.choice.voice?'录音在城里传开了。\n印厂决定提前开机！':'母带上保留了两个人的署名。\n可是午夜版已经上机。'):(s.choice.trust?'你收好原件。\n阿弦只留下电台的地址。':'阿弦接过底片，指向屋顶。\n“听录音，你就明白了。”'),200,434,17,308,28)
- txt('余时 '+Math.ceil(s.left/1000)+' 秒   /   '+(s.perfect?'抢救成功':'错过抢救'),200,532,16,teal)
- button(47,579,306,57,i?'赶往印厂   ›':'冲上楼顶   ›')
+ lines(i?(s.choice.voice?"The whole city heard the tape.\nThe press starts early!":"Both names are on the master.\nThe midnight run has started."):(s.choice.trust?"You keep the original.\nXian leaves the station address.":"Xian takes the film. “Upstairs.\nPlay the tape. You’ll see.”"),200,425,16,308,24)
+ txt("Time left: "+Math.ceil(s.left/1000)+"s   /    "+(s.perfect?"Saved!":"Too late"),200,532,16,teal)
+ button(47,579,306,57,i?"To the print shop  ›":"To the roof  ›")
  }
 }
 function gallery(){
- panel('结局档案',69,670,'已收集  '+s.archive.length+' / 8')
- for(let j=0;j<2;j++)button(38+164*j,145,155,42,j?'午夜截稿':'九点面试',archiveMode===j?'green':'light')
+ panel("Ending gallery",69,670,"Collected  "+s.archive.length+' / 8')
+ for(let j=0;j<2;j++)button(38+164*j,145,155,42,j?"Midnight Deadline":"The 9 AM Interview",archiveMode===j?'green':'light')
  for(let j=0;j<4;j++){
  const i=j+archiveMode*4,y=240+j*69,ok=s.archive.includes(i)
  slash(38,y-30,324,61,ok?ink:'#ded6c7')
  if(ok)endingArt(i,55,y-22,63,43)
  else medal(84,y,15,false)
- txt(ok?endingData[i][0]:'未解锁的结局 0'+(i+1),133,y-9,16,ok?cream:ink,800,'left')
- txt(ok?endingData[i][1]:'改变选择，再来一次',133,y+13,13,ok?gold:teal,600,'left')
+ txt(ok?endingData[i][0]:"Locked ending 0"+(i+1),133,y-9,16,ok?cream:ink,800,'left',202)
+ txt(ok?endingData[i][1]:"Try a different choice",133,y+13,13,ok?gold:teal,600,'left',202)
  }
- txt('蓝燕手记   '+s.bonus.length+' / 6',200,506,16,teal)
- for(let j=0;j<3;j++){let i=archiveMode*3+j;txt(s.bonus.includes(i)?optional[i][3]:'第 '+(i+1)+' 幕 · 未发现',200,535+j*23,13)}
- button(48,619,304,49,'返回')
- txt('点击已解锁画面可重看结局',200,696,13)
+ txt("Blue Swallow notes   "+s.bonus.length+' / 6',200,506,16,teal)
+ for(let j=0;j<3;j++){let i=archiveMode*3+j;txt(s.bonus.includes(i)?optional[i][3]:"Act "+(i+1)+" · Not found",200,535+j*23,13)}
+ button(48,619,304,49,"Back")
+ txt("Tap an unlocked picture to replay its ending.",200,696,13)
 }
 function comicDraw(){
  paperBackdrop()
@@ -2589,11 +2741,11 @@ function comicDraw(){
  if(!ready){
  box(0,0,400,800,0,ink)
  poly([[0,248],[400,131],[400,446],[0,515]],red);tone(0,342,400,135)
- bold('逆袭人生',200,355,64,cream,-.13,10,ink)
- bold('BEFORE NINE',206,419,24,cream,-.11,4,ink)
+ bold("BEFORE NINE",200,355,54,cream,-.13,10,ink)
+ bold('MIDNIGHT DEADLINE',206,419,24,cream,-.11,4,ink)
  slash(53,529,294,10,'#3e3944')
  slash(53,529,Math.max(10,loaded/11*294),10,gold)
- txt(loadError?'加载失败，点击重试':'正在加载   /   '+loaded+' · 11',200,588,16,cream)
+ txt(loadError?"Load failed. Tap to retry.":"Loading   /   "+loaded+' · 11',200,588,16,cream)
  }else if(coverOpen)cover()
  else{
  if(s.panel==='play'){
@@ -2616,7 +2768,7 @@ function comicDraw(){
  if(hand?.drag&&hand.id)prop(hand.id,hand.x,hand.y-18,68,-.16,true)
  warningLayer();swipeFX()
  if(ad&&!api)adPanel()
- if(brokenSave)txt('本机存档不可用',200,794,11,red)
+ if(brokenSave)txt("Local save unavailable",200,794,11,red)
  }
  c.restore()
 }
@@ -2640,7 +2792,7 @@ function click(x,y){
  if(y>=707&&y<=791){
  if(x<136)showHint()
  else if(x<266){
- if(s.extra||!available('extra'))tell('本幕暂无可用加时。')
+ if(s.extra||!available('extra'))tell("No extra time for this act.")
  else advert('extra')
  }else{journalPage=Math.floor(Math.max(0,missions[s.ch].indexOf(objective()))/8);setPanel('journal')}
  return
@@ -2651,8 +2803,9 @@ function click(x,y){
  else touchScene(d)
  }else select=''
  }else if(s.panel==='note'){
- if(y>=565&&y<=657){setPanel('play');s.running=true;s.tutorial=true;sfx('step');tell('试试把方巾和清水放在一起。')}
+ if(y>=565&&y<=657){setPanel('play');s.running=true;s.tutorial=true;sfx('step');tell("Try the cloth with the water.")}
  }else if(s.panel==='pause'){
+ if(y>=241&&y<286&&rewards.enabled){rewards.check();return}
  if(y>=290&&y<345){s.mute=!s.mute;music()}
  if(y>=345&&y<403){setPanel('play');menu();return}
  if(y>=404&&y<=478)setPanel('play')
@@ -2667,6 +2820,7 @@ function click(x,y){
  if(y>=462&&y<=541)setPanel('pause')
  }else if(s.panel==='hint'){
  if(y>447&&y<522&&!s.clue){
+ if(!s.free&&rewards.offered('hint')&&(!available('hint')||x<222)){rewards.use('hint');return}
  if(s.free||!available('hint')){s.clue=true;s.free=0;sfx('find')}
  else advert('hint')
  }else if(y>=524){const h=s.clue;setPanel('play');if(h)scanTo=Date.now()+5000}
@@ -2681,8 +2835,8 @@ function click(x,y){
  let i=clamp(Math.round((x-119)/81),0,2)
  s.code[i]=(s.code[i]+(y<370?1:9))%10;sfx('tick')
  }else if(y>=562&&y<636){
- if(s.code.join('')===timeCode()){setPanel('play');mark('lock','zip',274,455);tell('找到了！工具落在售票机旁边。')}
- else lose('密码不对，看看车站时钟。')
+ if(s.code.join('')===timeCode()){setPanel('play');mark('lock','zip',274,455);tell("Found it! It fell by the ticket machine.")}
+ else lose("Wrong code. Check the station clock.")
  }
  }else if(s.panel==='puzzle'){
  if(y>638&&y<715){if(x<200)setPanel(s.arcade?'arcadePause':'play');else{gamePuzzle.hint();if(s.arcade)s.arcade.assisted=true}}
@@ -2710,13 +2864,16 @@ function click(x,y){
  else if(y>=205&&y<485){const n=clamp(Math.round((y-240)/69),0,3)+archiveMode*4;if(s.archive.includes(n)){s.view=n;setPanel('view')}}
  }else if(s.panel==='view'&&y>566)setPanel('archive')
  else if(s.panel==='fail'){
- if(y>=482&&y<=555&&!s.revive&&available('revive'))advert('revive')
+ if(y>=482&&y<=555&&!s.revive){
+ if(rewards.offered('revive')&&(!available('revive')||x<222))rewards.use('revive')
+ else if(available('revive'))advert('revive')
+ }
  if(y>=572&&y<=650)chapter(s.ch,true)
  }
 }
 function coords(X1,Y1){return [(X1-X)/S,(Y1-Y)/S]}
 function down(x1,y1){
- if(hidden||hand)return
+ if(hidden||hand||rewards.busy())return
  if(!ready){if(loadError)loadArt();return}
  let [x,y]=coords(x1,y1);if(x<0||x>400||y<0||y>800)return
  if(!canPlay){canPlay=true;music()}
@@ -2751,7 +2908,7 @@ function move(x1,y1){
  let reach=Math.hypot(x-hand.x,y-hand.y)
  if(y>236&&y<400&&x>=102&&x<=306)s.wipe=clamp(s.wipe+Math.min(125,reach),0,350)
  if(reach>2){pop(x,y,2,pale);if(Date.now()-lastSound>270){lastSound=Date.now();sfx('water')}}
- if(s.wipe>=350){setPanel('play');remove('wet');mark('clean','magic',199,253);tell('咖啡渍消失了，下一步拯救头发。');flash=time+14;save();return}
+ if(s.wipe>=350){setPanel('play');remove('wet');mark('clean','magic',199,253);tell("Stain gone! Now for the hair.");flash=time+14;save();return}
  }
  }else if(hand.id&&Math.hypot(x-hand.ox,y-hand.oy)>9)hand.drag=true
  hand.x=x;hand.y=y
@@ -2765,7 +2922,7 @@ function up(){
  gamePuzzle.up()
  if((gamePuzzle.dump().misses||0)>miss){
  if(s.arcade){s.arcade.chain=0;s.arcade.assisted=true}
- lose('失手了',s.expert?4:2)
+ lose("Missed!",s.expert?4:2)
  }
  if(s.panel==='puzzle')endPuzzle()
  }
@@ -2776,7 +2933,7 @@ function up(){
  }
  if(h.drag){
  let dest=bagAt(h.x,h.y)||near(h.x,h.y)
- if(dest)use(h.id,dest);else{select=h.id;tell('把道具拖到目标上再松手。')}
+ if(dest)use(h.id,dest);else{select=h.id;tell("Drag the item to its target and release.")}
  }else if(select&&select!==h.id)combine(select,h.id)
  else{select=select===h.id?'':h.id;sfx('tap')}
  }
@@ -2793,10 +2950,10 @@ function cancelGesture(){
  save()
 }
 function hide(){
- clock();hidden=true;cancelGesture()
+ clock();hidden=true;rewards.clear();cancelGesture()
  music();save()
 }
-function show(){hidden=false;lastTick=Date.now();resize();music()}
+function show(){hidden=false;lastTick=Date.now();resize();music();rewards.check()}
 let savedAt=0
 function frame(){
  if(!hidden){
@@ -2815,7 +2972,7 @@ if(api){
  api.onTouchStart(listen(down));api.onTouchMove(listen(move))
  api.onTouchEnd(e=>{let t=e.changedTouches?.[0];if(t)move(t.clientX,t.clientY);up()})
  if(api.onTouchCancel)api.onTouchCancel(cancelGesture)
- api.onHide(hide);api.onShow(show)
+ api.onHide(hide);api.onShow(show);rewards.check()
 }else{
  canvas.onpointerdown=e=>{if(e.isPrimary){canvas.setPointerCapture(e.pointerId);down(e.clientX,e.clientY)}}
  canvas.onpointermove=e=>{if(e.isPrimary)move(e.clientX,e.clientY)}
